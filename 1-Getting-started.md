@@ -61,12 +61,12 @@ Install the library
 -------------------
 
 The `ahri` library is in development, and can be downloaded from GitHub:
-<a href="https://github.com/vando026/ahri_dev" class="uri">https://github.com/vando026/ahri_dev</a>.
-Install the `remotes` package and ask me for the GitHub token.
+<a href="https://github.com/vando026/ahri" class="uri">https://github.com/vando026/ahri</a>.
+First install the `remotes` package and then run the following in the R
+console.
 
 ``` r
-library(remotes)
-install_github('vando026/ahri_dev', ref="ahri_dev", auth_token="secret_token")
+remotes::install_github('vando026/ahri')
 ```
 
 Then load the library.
@@ -74,6 +74,9 @@ Then load the library.
 ``` r
 library(ahri)
 ```
+
+Note: when you use this method to update to the latest release, you may
+have to restart R.
 
 Setting the file paths
 ======================
@@ -139,4 +142,4 @@ getFiles <- setFiles(
   hivfile="RD06-99 HIV Surveillance")
 ```
 
-(This document was compiled with `ahri` version 0.8.9 )
+(This document was compiled with `ahri` version 1.0.1 )
