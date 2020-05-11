@@ -210,19 +210,19 @@ rtdat <- getRTData(hiv)
 idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
 idat
 # A tibble: 83,063 x 13
-   IIntID Female late_neg   early_pos  sero_date  obs_start  obs_end    sero_event  Year  Time   Age AgeCat  tscale
-    <int>  <int> <date>     <date>     <date>     <date>     <date>          <dbl> <int> <dbl> <dbl> <fct>    <dbl>
- 1     17      1 2011-08-06 2017-10-17 2014-05-06 2008-01-01 2009-01-01          0  2008   366    40 [40,45)  1.00 
- 2     17      1 2011-08-06 2017-10-17 2014-05-06 2009-01-01 2010-01-01          0  2009   365    41 [40,45)  0.999
- 3     17      1 2011-08-06 2017-10-17 2014-05-06 2010-01-01 2011-01-01          0  2010   365    42 [40,45)  0.999
- 4     17      1 2011-08-06 2017-10-17 2014-05-06 2011-01-01 2012-01-01          0  2011   365    43 [40,45)  0.999
- 5     17      1 2011-08-06 2017-10-17 2014-05-06 2012-01-01 2013-01-01          0  2012   366    44 [40,45)  1.00 
- 6     17      1 2011-08-06 2017-10-17 2014-05-06 2013-01-01 2014-01-01          0  2013   365    45 [45,50)  0.999
- 7     17      1 2011-08-06 2017-10-17 2014-05-06 2014-01-01 2014-05-06          1  2014   125    45 [45,50)  0.342
- 8     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,20)  0.583
- 9     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,20)  1.00 
-10     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,20)  0.219
-# ... with 83,053 more rows
+   IIntID Female late_neg   early_pos  sero_date  obs_start  obs_end    sero_event  Year  Time   Age AgeCat
+    <int>  <int> <date>     <date>     <date>     <date>     <date>          <dbl> <int> <dbl> <dbl> <fct> 
+ 1     17      1 2011-08-06 2017-10-17 2014-05-06 2008-01-01 2009-01-01          0  2008   366    40 [40,4~
+ 2     17      1 2011-08-06 2017-10-17 2014-05-06 2009-01-01 2010-01-01          0  2009   365    41 [40,4~
+ 3     17      1 2011-08-06 2017-10-17 2014-05-06 2010-01-01 2011-01-01          0  2010   365    42 [40,4~
+ 4     17      1 2011-08-06 2017-10-17 2014-05-06 2011-01-01 2012-01-01          0  2011   365    43 [40,4~
+ 5     17      1 2011-08-06 2017-10-17 2014-05-06 2012-01-01 2013-01-01          0  2012   366    44 [40,4~
+ 6     17      1 2011-08-06 2017-10-17 2014-05-06 2013-01-01 2014-01-01          0  2013   365    45 [45,5~
+ 7     17      1 2011-08-06 2017-10-17 2014-05-06 2014-01-01 2014-05-06          1  2014   125    45 [45,5~
+ 8     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,2~
+ 9     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,2~
+10     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,2~
+# ... with 83,053 more rows, and 1 more variable: tscale <dbl>
 ```
 
 Behind the scenes, the `getIncData` calls some functions that you should
@@ -377,186 +377,114 @@ calcPoisExact(idat_age2, byVar="AgeCat")
 ```
 
 Another method would be to obtain Poisson regression coefficients and
-standard errors. This is what the `doPoisCrude` function does. The
-function takes in a data.frame of the estimates (fit) and a data.frame
-of the standard errors (se.fit) from the Poisson regression. We can then
-use the function called `calcPoisCI` to obtain the confidence intervals.
+confidence intervals. We can use standard functions from R’s library for
+this purpose.
 
 ``` r
-pois_yr <- doPoisCrude(idat)
-pois_yr
-               fit     se.fit
-Year2008 -3.245326 0.05725983
-Year2009 -3.237597 0.05852057
-Year2010 -3.161669 0.05716619
-Year2011 -3.245334 0.06041221
-Year2012 -3.201707 0.06063390
-Year2013 -3.127421 0.05802588
-Year2014 -3.234845 0.06108472
-Year2015 -3.410863 0.06726728
-Year2016 -3.589522 0.07738232
-Year2017 -3.599328 0.08638683
-Year2018 -3.853877 0.14586483
+# Make year a factor variable
+idat <- dplyr::mutate(idat, Year = as.factor(Year))
+sformula <- "sero_event ~ - 1 + Year + offset(log(tscale))"
+# Run the Poisson model
+mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
+mod
 
-pois_yr_ci <- calcPoisCI(pois_yr)
-pois_yr_ci
-       rate      lci      uci
-1  3.895584 3.482027 4.358260
-2  3.925812 3.500385 4.402944
-3  4.235500 3.786551 4.737678
-4  3.895554 3.460552 4.385238
-5  4.069268 3.613297 4.582779
-6  4.383069 3.911881 4.911011
-7  3.936632 3.492436 4.437325
-8  3.301269 2.893489 3.766517
-9  2.761153 2.372583 3.213362
-10 2.734210 2.308330 3.238663
-11 2.119739 1.592648 2.821273
+Call:  stats::glm(formula = as.formula(sformula), family = poisson, 
+    data = idat)
+
+Coefficients:
+Year2008  Year2009  Year2010  Year2011  Year2012  Year2013  Year2014  Year2015  Year2016  Year2017  Year2018  
+  -3.245    -3.238    -3.162    -3.245    -3.202    -3.127    -3.235    -3.411    -3.590    -3.599    -3.854  
+
+Degrees of Freedom: 83063 Total (i.e. Null);  83052 Residual
+Null Deviance:      139500 
+Residual Deviance: 22320    AIC: 27510
 ```
 
-We can also use Poisson regression to estimate HIV incidence by age.
+The next step is to transform the linear predictors into incidence rates
+per 100 person-years with 95% confidence intervals. We can use the
+`ahri` function `MIpredict` for this purpose. The `MIpredict` function
+is similar to R’s `glm.predict` function in that it takes an object and
+a new data.frame to look for variables with which to predict. For the
+crude annual incidence rate, the new dataframe consists of the `Year`
+and `tscale` variables.
 
 ``` r
-pois_age <- doPoisAge(idat)
-pois_age
-              fit     se.fit
-[15,20) -3.552200 0.04410452
-[20,25) -3.067178 0.03217401
-[25,30) -3.017145 0.04113395
-[30,35) -3.191626 0.05986744
-[35,40) -3.883858 0.09577491
-[40,45) -4.060986 0.10204776
-[45,50) -3.788425 0.18897032
-
-pois_age_ci <- calcPoisCI(pois_age)
-pois_age_ci
-      rate      lci      uci
-1 2.866150 2.628793 3.124939
-2 4.655233 4.370734 4.958251
-3 4.894075 4.514989 5.304989
-4 4.110500 3.655396 4.622265
-5 2.057131 1.705048 2.481917
-6 1.723202 1.410819 2.104752
-7 2.263121 1.562619 3.277650
+yr_dat <- data.frame(Year=unique(idat$Year), tscale=1)
+yr_dat
+   Year tscale
+1  2008      1
+2  2009      1
+3  2010      1
+4  2011      1
+5  2012      1
+6  2013      1
+7  2014      1
+8  2015      1
+9  2016      1
+10 2017      1
+11 2018      1
+MIpredict(mod, newdata=yr_dat)
+          fit    se.fit      lci      uci
+2008 3.895584 0.2230560 3.458403 4.332766
+2009 3.925812 0.2297368 3.475536 4.376088
+2010 4.235500 0.2421226 3.760948 4.710052
+2011 3.895554 0.2353348 3.434306 4.356802
+2012 4.069268 0.2467312 3.585684 4.552852
+2013 4.383069 0.2543263 3.884599 4.881540
+2014 3.936632 0.2404638 3.465332 4.407933
+2015 3.301269 0.2220614 2.866037 3.736501
+2016 2.761153 0.2136503 2.342407 3.179900
+2017 2.734210 0.2361854 2.271295 3.197124
+2018 2.119740 0.3090270 1.514059 2.725422
 ```
 
 Please note that these incidence rate estimates are for a single dataset
 with one seroconversion date imputed for each HIV-positive
 repeat-tester. Ideally, we would want to generate multiple imputed
-datasets (as discussed in Part B of this documentation.)
+datasets (as discussed in Part 5B of this documentation.)
 
 Age-adjusted incidence
 ----------------------
 
-We can use the `doPoisYear` and `calcPoisCI` functions to calculate the
-age-standardized HIV incidence rates and 95% confidence intervals using
-Poisson regression. For the `doPoisYear`, we will need to calculate
-aggregate age data by year, which we do with the `getAgeYear` function.
-The `getAgeYear` takes a dataset with a `Year` and `Age` variable.
+We could use the same method as above to obtain the age-adjusted
+incidence rates. To do this, we use the `ahri` function `getAgeYear` to
+create a dataset of predictor variables that includes `Year` and `Age`.
 
 ``` r
-hdat <- setHIV(Args)
-age_dat <- getAgeYear(hdat)
-```
-
-Then:
-
-``` r
-pois_yr <- doPoisYear(idat, age_dat)
-pois_yr
-         fit     se.fit
-1  -3.243666 0.05731502
-2  -3.262580 0.06010868
-3  -3.170228 0.05776607
-4  -3.277319 0.06250387
-5  -3.197672 0.06065363
-6  -3.122304 0.05802888
-7  -3.247937 0.06192436
-8  -3.410526 0.06726913
-9  -3.588484 0.07739038
-10 -3.599044 0.08705274
-11 -3.880976 0.15095628
-```
-
-We can then take the result from `doPoisYear` and calculate the
-confidence intervals with `calcPoisCI`.
-
-``` r
-pois_yr_ci <- calcPoisCI(pois_yr)
-pois_yr_ci
-       rate      lci      uci
-1  3.902059 3.487436 4.365976
-2  3.828946 3.403406 4.307694
-3  4.199402 3.749868 4.702826
-4  3.772927 3.337905 4.264643
-5  4.085722 3.627767 4.601487
-6  4.405555 3.931927 4.936234
-7  3.885427 3.441340 4.386820
-8  3.302384 2.894456 3.767803
-9  2.764021 2.375009 3.216750
-10 2.734986 2.305974 3.243814
-11 2.063067 1.534676 2.773383
+sformula <- "sero_event ~ - 1 + Year + Year:Age + offset(log(tscale))"
+mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
+age_dat <- getAgeYear(setHIV(Args))
+age_dat
+# A tibble: 11 x 3
+   Year    Age tscale
+   <fct> <dbl>  <dbl>
+ 1 2008   24.9      1
+ 2 2009   26.0      1
+ 3 2010   25.6      1
+ 4 2011   26.0      1
+ 5 2012   25.5      1
+ 6 2013   25.2      1
+ 7 2014   25.8      1
+ 8 2015   25.8      1
+ 9 2016   25.8      1
+10 2017   26.5      1
+11 2018   26.4      1
+MIpredict(mod, newdata=age_dat)
+          fit    se.fit      lci      uci
+2008 3.902059 0.2236466 3.463720 4.340398
+2009 3.828946 0.2301529 3.377855 4.280038
+2010 4.199402 0.2425829 3.723948 4.674856
+2011 3.772927 0.2358225 3.310723 4.235130
+2012 4.085722 0.2478139 3.600015 4.571428
+2013 4.405555 0.2556494 3.904491 4.906618
+2014 3.885427 0.2406025 3.413854 4.356999
+2015 3.302384 0.2221485 2.866981 3.737787
+2016 2.764021 0.2139086 2.344768 3.183274
+2017 2.734986 0.2380880 2.268342 3.201630
+2018 2.063067 0.3114329 1.452670 2.673464
 ```
 
 So from scratch, to calculate the HIV incidence rate for one imputed
 dataset, you would do:
 
-``` r
-Args <- setArgs(Years=c(2008:2018), 
-  Age=list(All=c(15, 45)),
-  imputeMethod=imputeRandomPoint)
-age_dat <- getAgeYear(dat=setHIV(Args))
-rtdat <- getRTData(dat=getHIV())
-idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
-pois_yr <- doPoisYear(idat, age_dat)
-calcPoisCI(pois_yr)
-       rate      lci      uci
-1  3.780344 3.371960 4.238188
-2  3.696543 3.278260 4.168196
-3  4.181626 3.729800 4.688186
-4  4.031682 3.586090 4.532641
-5  4.001692 3.544991 4.517231
-6  3.969061 3.518640 4.477141
-7  3.949249 3.502682 4.452751
-8  3.329625 2.919203 3.797750
-9  2.801028 2.408916 3.256965
-10 2.539980 2.127044 3.033080
-11 2.254026 1.705546 2.978889
-```
-
-In the above code, you can change the imputation method and other
-variable such as age and sex using the `setArgs` function. In addition,
-you could run your own Poisson model on the data generated from
-`getIncData`. To see how to do this, you can use the code from
-`doPoisYear` or `doPoisAge` as a template. Here, you will have to
-familiarize yourself with the `predict` function in R.
-
-``` r
-doPoisYear
-function(dat, 
-  age_dat=eval.parent(quote(age_dat))) {
-  dat <- mutate(dat, Year = as.factor(.data$Year))
-  mod <- stats::glm(sero_event ~ -1 + Year + Age + Year:Age 
-    + offset(log(tscale)), data=dat, family=poisson)
-  data.frame(predict.glm(mod, age_dat, se.fit=TRUE)[c(1,2)])
-}
-<environment: namespace:ahri>
-
-doPoisAge
-function(dat) {
-  mod <- stats::glm(sero_event ~ AgeCat + offset(log(tscale)),
-    data=dat, family=poisson)
-  nage <- seq(unique(dat$AgeCat))
-  ndat <- data.frame(tscale=1,
-    AgeCat = factor(nage, levels = nage, labels = levels(dat$AgeCat)))
-  out <- data.frame(predict.glm(mod, ndat, se.fit=TRUE)[c(1, 2)])
-  rownames(out) <- ndat$AgeCat
-  out
-}
-<environment: namespace:ahri>
-```
-
-The above code shows how you can use specific functions from the `arhi`
-library to build more complex functions or do a variety of tasks.
-
-(This document was compiled with `ahri` version 0.9.1 )
+(This document was compiled with `ahri` version 1.0.1 )
