@@ -14,6 +14,8 @@
     -   [The AggBy functions](#the-aggby-functions)
     -   [The AggFunc factory](#the-aggfunc-factory)
     -   [Crude incidence](#crude-incidence)
+-   [Poisson regression](#poisson-regression)
+    -   [MIpredict](#mipredict)
     -   [Age-adjusted incidence](#age-adjusted-incidence)
 
 In Part A of this documentation, I will describe functions to work with
@@ -202,6 +204,7 @@ use single random-point imputation, we can do:
 
 ``` r
 # Start from scratch
+set.seed(100500)
 Args <- setArgs(Years=c(2008:2018), 
   Age=list(All=c(15, 45)),
   imputeMethod=imputeRandomPoint)
@@ -209,20 +212,20 @@ hiv <- getHIV()
 rtdat <- getRTData(hiv)
 idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
 idat
-# A tibble: 83,063 x 13
+# A tibble: 82,934 x 13
    IIntID Female late_neg   early_pos  sero_date  obs_start  obs_end    sero_event  Year  Time   Age AgeCat
     <int>  <int> <date>     <date>     <date>     <date>     <date>          <dbl> <int> <dbl> <dbl> <fct> 
- 1     17      1 2011-08-06 2017-10-17 2014-05-06 2008-01-01 2009-01-01          0  2008   366    40 [40,4~
- 2     17      1 2011-08-06 2017-10-17 2014-05-06 2009-01-01 2010-01-01          0  2009   365    41 [40,4~
- 3     17      1 2011-08-06 2017-10-17 2014-05-06 2010-01-01 2011-01-01          0  2010   365    42 [40,4~
- 4     17      1 2011-08-06 2017-10-17 2014-05-06 2011-01-01 2012-01-01          0  2011   365    43 [40,4~
- 5     17      1 2011-08-06 2017-10-17 2014-05-06 2012-01-01 2013-01-01          0  2012   366    44 [40,4~
- 6     17      1 2011-08-06 2017-10-17 2014-05-06 2013-01-01 2014-01-01          0  2013   365    45 [45,5~
- 7     17      1 2011-08-06 2017-10-17 2014-05-06 2014-01-01 2014-05-06          1  2014   125    45 [45,5~
- 8     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,2~
- 9     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,2~
-10     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,2~
-# ... with 83,053 more rows, and 1 more variable: tscale <dbl>
+ 1     17      1 2011-08-06 2017-10-17 2012-07-20 2008-01-01 2009-01-01          0  2008   366    40 [40,4~
+ 2     17      1 2011-08-06 2017-10-17 2012-07-20 2009-01-01 2010-01-01          0  2009   365    41 [40,4~
+ 3     17      1 2011-08-06 2017-10-17 2012-07-20 2010-01-01 2011-01-01          0  2010   365    42 [40,4~
+ 4     17      1 2011-08-06 2017-10-17 2012-07-20 2011-01-01 2012-01-01          0  2011   365    43 [40,4~
+ 5     17      1 2011-08-06 2017-10-17 2012-07-20 2012-01-01 2012-07-20          1  2012   201    44 [40,4~
+ 6     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,2~
+ 7     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,2~
+ 8     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,2~
+ 9     30      0 2011-05-21 NA         NA         2008-01-01 2009-01-01          0  2008   366    23 [20,2~
+10     30      0 2011-05-21 NA         NA         2009-01-01 2010-01-01          0  2009   365    24 [20,2~
+# ... with 82,924 more rows, and 1 more variable: tscale <dbl>
 ```
 
 Behind the scenes, the `getIncData` calls some functions that you should
@@ -265,17 +268,17 @@ functions. Starting by year:
 idat_yr <- AggByYear(idat)
 idat_yr
    Year sero_event   pyears
-1  2008        305 7829.377
-2  2009        292 7437.952
-3  2010        306 7224.649
-4  2011        274 7033.659
-5  2012        272 6684.249
-6  2013        297 6776.074
-7  2014        268 6807.849
-8  2015        221 6694.396
-9  2016        167 6048.197
-10 2017        134 4900.868
-11 2018         47 2217.254
+1  2008        325 7846.188
+2  2009        312 7430.675
+3  2010        307 7196.465
+4  2011        264 7004.203
+5  2012        291 6660.282
+6  2013        266 6752.378
+7  2014        269 6784.728
+8  2015        229 6672.942
+9  2016        167 6035.083
+10 2017        108 4900.008
+11 2018         58 2221.155
 ```
 
 And by age:
@@ -287,13 +290,13 @@ levels(idat$AgeCat)
 idat_age <- AggByAge(idat)
 idat_age
    AgeCat sero_event    pyears
-1 [15,20)        514 17933.462
-2 [20,25)        966 20750.842
-3 [25,30)        591 12075.828
-4 [30,35)        279  6787.496
-5 [35,40)        109  5298.642
-6 [40,45)         96  5571.025
-7 [45,50)         28  1237.229
+1 [15,20)        516 17926.825
+2 [20,25)        990 20770.053
+3 [25,30)        616 12049.533
+4 [30,35)        259  6683.713
+5 [35,40)        103  5278.587
+6 [40,45)         89  5560.772
+7 [45,50)         23  1234.623
 ```
 
 Notice that the incidence is automatically calculated by age-groups,
@@ -307,11 +310,11 @@ idat2 <- makeAgeVars(idat, time2="obs_start",
 idat_age2 <- AggByAge(idat2)
 idat_age2
    AgeCat sero_event    pyears
-1 [15,20)        607 22696.893
-2 [20,25)        957 18848.767
-3 [25,30)        548 10777.593
-4 [30,40)        358 11542.374
-5 [40,50)        113  5788.246
+1 [15,20)        612 22704.096
+2 [20,25)        983 18851.723
+3 [25,30)        568 10731.340
+4 [30,40)        331 11435.159
+5 [40,50)        102  5781.136
 ```
 
 The AggFunc factory
@@ -328,16 +331,16 @@ AggByAgeFem = AggFunc("AgeCat + Female")
 idat_age3 = AggByAgeFem(idat2)
 idat_age3
     AgeCat Female sero_event    pyears
-1  [15,20)      0         77 10558.122
-2  [20,25)      0        232  8154.450
-3  [25,30)      0        163  4494.875
-4  [30,40)      0        128  4076.167
-5  [40,50)      0         31  1482.245
-6  [15,20)      1        530 12138.771
-7  [20,25)      1        725 10694.316
-8  [25,30)      1        385  6282.719
-9  [30,40)      1        230  7466.207
-10 [40,50)      1         82  4306.001
+1  [15,20)      0         75 10583.567
+2  [20,25)      0        237  8146.201
+3  [25,30)      0        169  4473.588
+4  [30,40)      0        109  4019.491
+5  [40,50)      0         28  1480.750
+6  [15,20)      1        537 12120.528
+7  [20,25)      1        746 10705.522
+8  [25,30)      1        399  6257.752
+9  [30,40)      1        222  7415.669
+10 [40,50)      1         74  4300.386
 ```
 
 So to recap. First, you create a new function by passing a right hand
@@ -349,41 +352,46 @@ Crude incidence
 ---------------
 
 We are ready to calculate the crude incidence with 95% confidence
-intervals using the Poisson exact method, which is what the
-`calcPoisExact` function does.
+intervals using the Poisson exact method, which is what the `ahri`
+function `calcPoisExact` function does.
 
 ``` r
 calcPoisExact(idat_yr, byVar="Year")
      sero_event   pyears  rate   lci   uci conf.level
-2008        305 7829.377 3.896 3.471 4.358       0.95
-2009        292 7437.952 3.926 3.488 4.403       0.95
-2010        306 7224.649 4.235 3.774 4.738       0.95
-2011        274 7033.659 3.896 3.448 4.385       0.95
-2012        272 6684.249 4.069 3.600 4.583       0.95
-2013        297 6776.074 4.383 3.899 4.911       0.95
-2014        268 6807.849 3.937 3.479 4.437       0.95
-2015        221 6694.396 3.301 2.880 3.766       0.95
-2016        167 6048.197 2.761 2.358 3.213       0.95
-2017        134 4900.868 2.734 2.291 3.238       0.95
-2018         47 2217.254 2.120 1.558 2.819       0.95
+2008        325 7846.188 4.142 3.704 4.618       0.95
+2009        312 7430.675 4.199 3.746 4.692       0.95
+2010        307 7196.465 4.266 3.802 4.771       0.95
+2011        264 7004.203 3.769 3.328 4.252       0.95
+2012        291 6660.282 4.369 3.882 4.901       0.95
+2013        266 6752.378 3.939 3.480 4.442       0.95
+2014        269 6784.728 3.965 3.505 4.468       0.95
+2015        229 6672.942 3.432 3.002 3.906       0.95
+2016        167 6035.083 2.767 2.363 3.220       0.95
+2017        108 4900.008 2.204 1.808 2.661       0.95
+2018         58 2221.155 2.611 1.983 3.376       0.95
 
 calcPoisExact(idat_age2, byVar="AgeCat")
         sero_event    pyears  rate   lci   uci conf.level
-[15,20)        607 22696.893 2.674 2.466 2.896       0.95
-[20,25)        957 18848.767 5.077 4.761 5.409       0.95
-[25,30)        548 10777.593 5.085 4.668 5.529       0.95
-[30,40)        358 11542.374 3.102 2.789 3.440       0.95
-[40,50)        113  5788.246 1.952 1.609 2.347       0.95
+[15,20)        612 22704.096 2.696 2.486 2.918       0.95
+[20,25)        983 18851.723 5.214 4.893 5.551       0.95
+[25,30)        568 10731.340 5.293 4.867 5.747       0.95
+[30,40)        331 11435.159 2.895 2.591 3.224       0.95
+[40,50)        102  5781.136 1.764 1.439 2.142       0.95
 ```
 
-Another method would be to obtain Poisson regression coefficients and
-confidence intervals. We can use standard functions from R’s library for
-this purpose.
+Poisson regression
+==================
+
+`calcPoisExact` is useful function but not very flexible. A better
+approach is to obtain the incidence rates and confidence intervals using
+Poisson regression. The below example shows how to calculate the crude
+incidence rates using standard functions from R’s library.
 
 ``` r
 # Make year a factor variable
 idat <- dplyr::mutate(idat, Year = as.factor(Year))
 sformula <- "sero_event ~ - 1 + Year + offset(log(tscale))"
+
 # Run the Poisson model
 mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
 mod
@@ -393,23 +401,29 @@ Call:  stats::glm(formula = as.formula(sformula), family = poisson,
 
 Coefficients:
 Year2008  Year2009  Year2010  Year2011  Year2012  Year2013  Year2014  Year2015  Year2016  Year2017  Year2018  
-  -3.245    -3.238    -3.162    -3.245    -3.202    -3.127    -3.235    -3.411    -3.590    -3.599    -3.854  
+  -3.184    -3.170    -3.154    -3.278    -3.131    -3.234    -3.228    -3.372    -3.587    -3.815    -3.645  
 
-Degrees of Freedom: 83063 Total (i.e. Null);  83052 Residual
-Null Deviance:      139500 
-Residual Deviance: 22320    AIC: 27510
+Degrees of Freedom: 82934 Total (i.e. Null);  82923 Residual
+Null Deviance:      139300 
+Residual Deviance: 22440    AIC: 27660
 ```
+
+MIpredict
+---------
 
 The next step is to transform the linear predictors into incidence rates
 per 100 person-years with 95% confidence intervals. We can use the
 `ahri` function `MIpredict` for this purpose. The `MIpredict` function
 is similar to R’s `glm.predict` function in that it takes an object and
 a new data.frame to look for variables with which to predict. For the
-crude annual incidence rate, the new dataframe consists of the `Year`
-and `tscale` variables.
+crude annual incidence rate, the new dataframe includes the `Year` and
+`tscale` variables.
 
 ``` r
+# Make the new data.frame
 yr_dat <- data.frame(Year=unique(idat$Year), tscale=1)
+
+# Show the new data.frame
 yr_dat
    Year tscale
 1  2008      1
@@ -423,19 +437,21 @@ yr_dat
 9  2016      1
 10 2017      1
 11 2018      1
+
+# Get incidence rates and CIs
 MIpredict(mod, newdata=yr_dat)
           fit    se.fit      lci      uci
-2008 3.895584 0.2230560 3.458403 4.332766
-2009 3.925812 0.2297368 3.475536 4.376088
-2010 4.235500 0.2421226 3.760948 4.710052
-2011 3.895554 0.2353348 3.434306 4.356802
-2012 4.069268 0.2467312 3.585684 4.552852
-2013 4.383069 0.2543263 3.884599 4.881540
-2014 3.936632 0.2404638 3.465332 4.407933
-2015 3.301269 0.2220614 2.866037 3.736501
-2016 2.761153 0.2136503 2.342407 3.179900
-2017 2.734210 0.2361854 2.271295 3.197124
-2018 2.119740 0.3090270 1.514059 2.725422
+2008 4.142139 0.2297611 3.691816 4.592463
+2009 4.198811 0.2377073 3.732913 4.664709
+2010 4.265983 0.2434678 3.788795 4.743171
+2011 3.769166 0.2319708 3.314511 4.223820
+2012 4.369184 0.2561222 3.867194 4.871175
+2013 3.939353 0.2415324 3.465958 4.412748
+2014 3.964787 0.2417318 3.491001 4.438572
+2015 3.431770 0.2267693 2.987310 3.876229
+2016 2.767153 0.2141155 2.347495 3.186812
+2017 2.204078 0.2120618 1.788444 2.619712
+2018 2.611254 0.3427850 1.939408 3.283100
 ```
 
 Please note that these incidence rate estimates are for a single dataset
@@ -451,8 +467,11 @@ incidence rates. To do this, we use the `ahri` function `getAgeYear` to
 create a dataset of predictor variables that includes `Year` and `Age`.
 
 ``` r
+# Run the model
 sformula <- "sero_event ~ - 1 + Year + Year:Age + offset(log(tscale))"
 mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
+
+# Make the new data.frame for predicting
 age_dat <- getAgeYear(setHIV(Args))
 age_dat
 # A tibble: 11 x 3
@@ -469,22 +488,49 @@ age_dat
  9 2016   25.8      1
 10 2017   26.5      1
 11 2018   26.4      1
+
+# Get incidence rates and CIs
 MIpredict(mod, newdata=age_dat)
           fit    se.fit      lci      uci
-2008 3.902059 0.2236466 3.463720 4.340398
-2009 3.828946 0.2301529 3.377855 4.280038
-2010 4.199402 0.2425829 3.723948 4.674856
-2011 3.772927 0.2358225 3.310723 4.235130
-2012 4.085722 0.2478139 3.600015 4.571428
-2013 4.405555 0.2556494 3.904491 4.906618
-2014 3.885427 0.2406025 3.413854 4.356999
-2015 3.302384 0.2221485 2.866981 3.737787
-2016 2.764021 0.2139086 2.344768 3.183274
-2017 2.734986 0.2380880 2.268342 3.201630
-2018 2.063067 0.3114329 1.452670 2.673464
+2008 4.145107 0.2303088 3.693710 4.596504
+2009 3.941145 0.2391630 3.472394 4.409896
+2010 4.261033 0.2438033 3.783188 4.738879
+2011 3.679173 0.2322985 3.223876 4.134470
+2012 4.367826 0.2572246 3.863675 4.871977
+2013 3.946566 0.2427339 3.470816 4.422316
+2014 3.937317 0.2418010 3.463395 4.411238
+2015 3.421214 0.2268949 2.976508 3.865919
+2016 2.764042 0.2144015 2.343823 3.184262
+2017 2.176206 0.2139081 1.756954 2.595458
+2018 2.603827 0.3450522 1.927537 3.280117
 ```
 
 So from scratch, to calculate the HIV incidence rate for one imputed
 dataset, you would do:
+
+``` r
+
+Args <- setArgs(Years=c(2008:2018), 
+  Age=list(All=c(15, 45)), nSim=1,
+  imputeMethod=imputeRandomPoint)
+age_dat <- getAgeYear(dat=setHIV(Args))
+rtdat <- getRTData()
+idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
+sformula <- "sero_event ~ - 1 + as.factor(Year) + as.factor(Year):Age + offset(log(tscale))"
+mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
+MIpredict(mod, newdata=age_dat)
+          fit    se.fit      lci      uci
+2008 3.873512 0.2229561 3.436526 4.310498
+2009 3.606095 0.2264588 3.162244 4.049946
+2010 4.217709 0.2423437 3.742724 4.692694
+2011 4.011340 0.2437541 3.533590 4.489089
+2012 4.148470 0.2514226 3.655691 4.641250
+2013 3.811399 0.2382980 3.344344 4.278455
+2014 3.778634 0.2365827 3.314941 4.242328
+2015 3.332327 0.2242074 2.892888 3.771765
+2016 2.841967 0.2168360 2.416976 3.266957
+2017 2.596567 0.2316000 2.142640 3.050495
+2018 2.564422 0.3423278 1.893472 3.235372
+```
 
 (This document was compiled with `ahri` version 1.0.1 )
