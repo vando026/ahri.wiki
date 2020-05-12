@@ -18,7 +18,7 @@ timing of the HIV seroconversion date. This approach is an improvement
 over single random-point imputation, which assumes that the
 seroconversion date is uniformly distributed over the censored interval.
 The G-imputation method is described in detail here:
-<a href="https://journals.sagepub.com/doi/full/10.1177/0962280219829892" class="uri">https://journals.sagepub.com/doi/full/10.1177/0962280219829892</a>
+<https://journals.sagepub.com/doi/full/10.1177/0962280219829892>
 
 The G-imputation method has two steps. In step 1, a G-transformation
 model is used to estimate the effects of covariates on the interval
@@ -35,12 +35,11 @@ The unireg function
 
 The first step of G-imputation leverages a semi-parametric
 G-transformation model described by Zeng et al., which can be found
-here:
-<a href="https://academic.oup.com/biomet/article/103/2/253/1744298" class="uri">https://academic.oup.com/biomet/article/103/2/253/1744298</a>.
+here: <https://academic.oup.com/biomet/article/103/2/253/1744298>.
 Additional information can be found on their website:
-<a href="http://dlin.web.unc.edu/software/intcens/" class="uri">http://dlin.web.unc.edu/software/intcens/</a>,
-which includes the `unireg` executable to run the G-transformation
-model, along with the documentation.
+<http://dlin.web.unc.edu/software/intcens/>, which includes the `unireg`
+executable to run the G-transformation model, along with the
+documentation.
 
 The `unireg` executable ships with the `ahri` package and can be found
 on your system using:
@@ -56,6 +55,7 @@ variable (`EverCircum`), which are time-varying.
 
 ``` r
 library(ahri)
+library(dplyr)
 
 # Set file paths
 home <- file.path(Sys.getenv("HOME"), "Seafile/Programs/R/ahri_home")
@@ -77,29 +77,29 @@ rtdat <- getRTData(hiv)
 gdat <- splitAtEarlyPos(rtdat)
 gdat <- setData(gdat, Args, time2="obs_end")
 # Make covariates
-gdat <- mutate(gdat, 
+gdat <- dplyr::mutate(gdat, 
   Age0 = round(Age - mean(Age), 1),
   Age2 = round(Age0^2, 1))
 gdat <- addCircumVar(gdat)
 # Make the time variable
 gdat <- group_by(gdat, IIntID) %>% 
-  mutate(Time = as.integer(obs_end - min(obs_start)))
+  dplyr::mutate(Time = as.integer(obs_end - min(obs_start)))
 select(gdat, -c(Age, AgeCat, Year, Time))
 # A tibble: 6,042 x 10
 # Groups:   IIntID [1,022]
-   IIntID Female late_neg   early_pos  obs_start  obs_end    sero_event  Age0  Age2 EverCircum
-    <int>  <int> <date>     <date>     <date>     <date>          <dbl> <dbl> <dbl>      <dbl>
- 1     28      0 2006-10-06 NA         2005-10-19 2006-01-01          0   9.4  88.4          0
- 2     28      0 2006-10-06 NA         2006-01-01 2006-10-06          0  10.4 108.           0
- 3     29      0 2013-03-22 NA         2011-06-02 2012-01-01          0  -9.6  92.2          0
- 4     29      0 2013-03-22 NA         2012-01-01 2013-01-01          0  -8.6  74            0
- 5     29      0 2013-03-22 NA         2013-01-01 2013-03-22          0  -8.6  74            0
- 6     30      0 2011-05-21 NA         2010-05-17 2011-01-01          0  -2.6   6.8          0
- 7     30      0 2011-05-21 NA         2011-01-01 2011-05-21          0  -2.6   6.8          0
- 8     36      0 2013-03-23 NA         2011-05-21 2012-01-01          0  -9.6  92.2          0
- 9     36      0 2013-03-23 NA         2012-01-01 2013-01-01          0  -8.6  74            0
-10     36      0 2013-03-23 NA         2013-01-01 2013-03-23          0  -8.6  74            0
-# ... with 6,032 more rows
+   IIntID Female late_neg   early_pos  obs_start  obs_end    sero_event  Age0
+    <int>  <int> <date>     <date>     <date>     <date>          <dbl> <dbl>
+ 1     28      0 2006-10-06 NA         2005-10-19 2006-01-01          0   9.4
+ 2     28      0 2006-10-06 NA         2006-01-01 2006-10-06          0  10.4
+ 3     29      0 2013-03-22 NA         2011-06-02 2012-01-01          0  -9.6
+ 4     29      0 2013-03-22 NA         2012-01-01 2013-01-01          0  -8.6
+ 5     29      0 2013-03-22 NA         2013-01-01 2013-03-22          0  -8.6
+ 6     30      0 2011-05-21 NA         2010-05-17 2011-01-01          0  -2.6
+ 7     30      0 2011-05-21 NA         2011-01-01 2011-05-21          0  -2.6
+ 8     36      0 2013-03-23 NA         2011-05-21 2012-01-01          0  -9.6
+ 9     36      0 2013-03-23 NA         2012-01-01 2013-01-01          0  -8.6
+10     36      0 2013-03-23 NA         2013-01-01 2013-03-23          0  -8.6
+# ... with 6,032 more rows, and 2 more variables: Age2 <dbl>, EverCircum <dbl>
 ```
 
 The `unireg` executable takes a .txt file as input, so we must convert
@@ -115,18 +115,19 @@ saveRDS(rtdat, file.path(home, "intcens/rtdat.Rda"))
 
 If you do not have access to the AHRI datasets, you can access
 truncated, ficticious versions of the `gdat` and `idat` datasets on the
-main Github page:
-<a href="https://github.com/vando026/ahri" class="uri">https://github.com/vando026/ahri</a>.
+main Github page: <https://github.com/vando026/ahri>.
 
 We can now run the G-transformation model. The `ahri` library provides a
 convenient wrapper around the `unireg` executable, so that you can call
 it from the R console. The wrapper is called `uniReg` and includes
-various argument options.
+various argument options. Please see the links that I provided above for
+more information on these options.
 
 ``` r
 uniReg
-function(InFile, OutFile, Model, ID=NULL, inf="Inf",
-  iter=5000, cthresh=0.0001, r=1.0, printout=FALSE, ign_stout=TRUE) {
+function (InFile, OutFile, Model, ID = NULL, inf = "Inf", iter = 5000, 
+    cthresh = 1e-04, r = 1, printout = FALSE, ign_stout = TRUE) 
+{
     InFile <- paste("--in", InFile)
     OutFile <- paste("--out", OutFile)
     Model <- paste("--model", shQuote(Model))
@@ -138,15 +139,17 @@ function(InFile, OutFile, Model, ID=NULL, inf="Inf",
     cthresh <- paste("--convergence_threshold", cthresh)
     xpath <- system.file("intcens", "unireg.exe", package = "ahri")
     if (Sys.getenv("OS") == "Windows_NT") {
-      system(command=paste(xpath, InFile, OutFile, Model, 
-        ID, Sep, iter, R, inf, cthresh, collapse=" "),
-        show.output.on.console=printout)
-    } else {
-      system(command=paste(xpath, InFile, OutFile, Model, 
-        ID, Sep, iter, R, inf, cthresh, collapse=" "),
-        ignore.stdout=ign_stout)
+        system(command = paste(xpath, InFile, OutFile, Model, 
+            ID, Sep, iter, R, inf, cthresh, collapse = " "), 
+            show.output.on.console = printout)
+    }
+    else {
+        system(command = paste(xpath, InFile, OutFile, Model, 
+            ID, Sep, iter, R, inf, cthresh, collapse = " "), 
+            ignore.stdout = ign_stout)
     }
 }
+<bytecode: 0x000000002ad4e840>
 <environment: namespace:ahri>
 ```
 
@@ -162,7 +165,7 @@ uniReg(
   Model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   ID="IIntID", printout=TRUE, ign_stout=FALSE, cthresh=0.01
 )
-[1] 0
+[1] 127
 ```
 
 The readUniRegResults function
@@ -253,12 +256,10 @@ dataset (`rtdat`). Thus we should have 50 new datasets, each with the
 function to achieve this task, which takes the repeat-testers (`rtdat`)
 dataset, imputed dates (`gdates`), and a value for *i*. The code below
 shows how to add the 1st column of `getGImpute` to `rtdat`. (If you are
-using your own repeat-tester dataset, it nust contain the variables
+using your own repeat-tester dataset, it must contain the variables
 `IIntID`, `obs_start`, `late_neg` and `early_pos`.)
 
 ``` r
-# Uncomment the line below if you are using this example dataset
-# rtdat <- readRDS(file.path(home, "rtdat.Rda"))
 # Combine rtdat with the 1st iteration
 gdat_ex <- getGImpute(rtdat, gdates, 1)
 gdat_ex[gdat_ex$sero_event==1, ]
@@ -280,7 +281,8 @@ gdat_ex[gdat_ex$sero_event==1, ]
 
 For all imputed datasets, we then right censor at the imputed infection
 times or at the latest-negative date if the repeat-tester did not
-seroconvert during the observation period.
+seroconvert during the observation period. The `ahri` function
+`splitAtSeroDate` makes this easy to do.
 
 ``` r
 gdat50 <- lapply(seq(Args$nSim), function(i)
@@ -324,7 +326,7 @@ variables.
 
 ``` r
 setTime <- function(dat) {
-  mutate(dat, Year = as.factor(Year), 
+  dplyr::mutate(dat, Year = as.factor(Year), 
   tscale = as.numeric(Time/365.25))
 }
 gdat50 <- lapply(gdat50, setTime)
@@ -429,7 +431,7 @@ First, we construct a new `Time` variable for `gdat`.
 
 ``` r
 # Convert to month
-gdat_mnth <- group_by(gdat, IIntID) %>% mutate(Time = round(Time/30.44))
+gdat_mnth <- group_by(gdat, IIntID) %>% dplyr::mutate(Time = round(Time/30.44))
 select(gdat_mnth, IIntID, obs_start, obs_end, Time, Year, sero_event)
 # A tibble: 6,042 x 6
 # Groups:   IIntID [1,022]
@@ -460,7 +462,7 @@ uniReg(
   OutFile = file.path(home, "intcens/res_dat_mnth.txt"),
   Model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   ID="IIntID", printout=TRUE, ign_stout=FALSE, cthresh=0.01)
-[1] 0
+[1] 127
 
 ic_res_mnth <- readUniRegResults(
   File=file.path(home, "intcens/res_dat_mnth.txt"))
@@ -517,7 +519,7 @@ Age as a categorical variable with three levels
 You could make dummy variables as follows:
 
 ``` r
-gdat <- mutate(gdat, 
+gdat <- dplyr::mutate(gdat, 
   Age15_24 = as.numeric(Age %in% c(15:24)),
   Age25_39 = as.numeric(Age %in% c(25:39)),
   Age40_54 = as.numeric(Age %in% c(40:54)))
@@ -537,4 +539,4 @@ uniReg(
 These dummy variables should be present in the datset that goes to
 `gImpute`.
 
-(This document was compiled with `ahri` version 1.0.1 )
+(This document was compiled with `ahri` version 1.0.2 )
