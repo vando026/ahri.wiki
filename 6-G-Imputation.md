@@ -361,8 +361,8 @@ Year2018  -5.606292 191.7898075
 ```
 
 The results show the estimates and standard errors in the untransformed
-scale. To transform to a rate per 100 person-years, we have to
-exponentiate and make a new predictor dataset.
+scale. To transform to a rate per 100 person-years, we have to make a
+new predictor dataset.
 
 ``` r
 pdat <- data.frame(Year = as.factor(Args$Years), tscale=rep(1, length(Args$Years)))
@@ -405,8 +405,9 @@ MIpredict(mods, newdata=pdat)
 2018 0.3674669193 70.47640969 -137.76375784 138.4986917
 ```
 
-Obviously, these estimates are nonsensical because we selected only 1500
-participants for this example.
+Obviously, these estimates are nonsense because we selected only 1500
+participants for this example (a small number of seroconversion events
+and wide CIs as a result).
 
 gImpute: Changing the time scale
 ================================
@@ -414,17 +415,18 @@ gImpute: Changing the time scale
 For large datasets and many unique infection events, the
 G-transformation model (`unireg`) can be computationally intensive. We
 can speed up performance by changing the time scale. The default setting
-of `gImpute` is to impute an infection time in days. But when in days,
-there are almost 2000 unique jump points (in the cumulative baseline
-hazard function). One option is to change the time scale from days to
-months, or any other period, such as weeks, etc. This will reduce the
-number of jump points at the cost of precision. In this case, we would
-infer the month in which the serocoversion occurs, rather than the day.
-With respect to annual HIV incidence rate estimation, the trade-off
-between speed and precision would be neglible, since the aggregation is
-taking place at the year level. (However, setting the time scale to a
-year or even bi-annually would defeat the purpose of G-imputation for
-this particular application.)
+of `gImpute` is to impute an infection time in days. In our example,
+there are many days between 2005 and 2018, therefore there are many
+possible jump points in the cumulative baseline hazard function (\[2018
+- 2005\] \* 365). One option is to change the time scale from days to
+months (\[2018 - 2005\] \* 12), or any other period, such as weeks, etc.
+This will reduce the number of jump points at the cost of precision. In
+this case, we would infer the month in which the serocoversion occurs,
+rather than the day. With respect to annual HIV incidence rate
+estimation, the trade-off between speed and precision would be neglible,
+since the aggregation is taking place at the year level. (However,
+setting the time scale to a year or even half-yearly would defeat the
+purpose of G-imputation for this particular application.)
 
 Let’s transition to a month time scale using the following approach.
 First, we construct a new `Time` variable for `gdat`.
@@ -498,14 +500,15 @@ MIaggregate(gdat50_mnth)
 ```
 
 For this example, we don’t see much improvement in time because the
-datasets are small, around 6,000 rows. The full AHRI dataset has 46,000
-rows just for the men. When using the day scale with the `uniReg`
-function, my Windows PC freezes and crashes. (I therefore have to run
-`uniReg` on a Linux RedHat server to get the results.) But when
-transitioning to a month scale, `uniReg` on my Windows PC completes
-within 30 seconds. Thus, changing to a reasonable time scale for large
-datasets and many jump points should give you a large speed advantage
-with little cost in precision.
+datasets are small (I selected only the first 2000 participants with
+around 2000 rows). The full AHRI dataset has 46,000 rows just for the
+men. When using the day scale with the `uniReg` function, my Windows PC
+freezes and crashes. I have to run `uniReg` on a Linux RedHat server to
+get my results. But when transitioning to a month scale, `uniReg` on my
+Windows PC completes within 30 seconds. Thus, changing to a time scale
+that reduces the number of jump points should give you a large speed
+advantage with little cost in precision (provided your time scale is
+reasonable).
 
 gImpute and categorical variables
 =================================
