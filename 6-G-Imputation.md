@@ -418,8 +418,8 @@ can speed up performance by changing the time scale. The default setting
 of `gImpute` is to impute an infection time in days. In our example,
 there are many days between 2005 and 2018, therefore there are many
 possible jump points in the cumulative baseline hazard function (\[2018
-- 2005\] \* 365). One option is to change the time scale from days to
-months (\[2018 - 2005\] \* 12), or any other period, such as weeks, etc.
+– 2005\] \* 365). One option is to change the time scale from days to
+months (\[2018 – 2005\] \* 12), or any other period, such as weeks, etc.
 This will reduce the number of jump points at the cost of precision. In
 this case, we would infer the month in which the serocoversion occurs,
 rather than the day. With respect to annual HIV incidence rate
@@ -516,10 +516,9 @@ gImpute and categorical variables
 The `gImpute` function can only take continuous or dichotomous
 variables. To accept variables with three or more levels you would have
 to make dummy variables of each level. Let’s say you are interested in
-Age as a categorical variable with three levels
-`[15, 25), [25, 40), [40, 54)`:
-
-You could make dummy variables as follows:
+Age as a categorical variable with three levels:
+`[15, 25), [25, 40), [40, 54)`. You could make dummy variables as
+follows:
 
 ``` r
 gdat <- dplyr::mutate(gdat, 
@@ -539,7 +538,7 @@ uniReg(
 )
 ```
 
-These dummy variables should be present in the datset that goes to
+These dummy variables should then be used in the datset that goes to
 `gImpute`.
 
 (This document was compiled with `ahri` version 1.0.2 )
