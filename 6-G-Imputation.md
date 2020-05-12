@@ -501,7 +501,7 @@ MIaggregate(gdat50_mnth)
 
 For this example, we don’t see much improvement in time because the
 datasets are small (I selected only the first 2000 participants with
-around 2000 rows). The full AHRI dataset has 46,000 rows just for the
+around 6000 rows). The full AHRI dataset has 46,000 rows just for the
 men. When using the day scale with the `uniReg` function, my Windows PC
 freezes and crashes. I have to run `uniReg` on a Linux RedHat server to
 get my results. But when transitioning to a month scale, `uniReg` on my
