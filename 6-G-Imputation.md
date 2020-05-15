@@ -18,7 +18,7 @@ timing of the HIV seroconversion date. This approach is an improvement
 over single random-point imputation, which assumes that the
 seroconversion date is uniformly distributed over the censored interval.
 The G-imputation method is described in detail here:
-<https://journals.sagepub.com/doi/full/10.1177/0962280219829892>
+<a href="https://journals.sagepub.com/doi/full/10.1177/0962280219829892" class="uri">https://journals.sagepub.com/doi/full/10.1177/0962280219829892</a>
 
 The G-imputation method has two steps. In step 1, a G-transformation
 model is used to estimate the effects of covariates on the interval
@@ -35,89 +35,89 @@ The unireg function
 
 The first step of G-imputation leverages a semi-parametric
 G-transformation model described by Zeng et al., which can be found
-here: <https://academic.oup.com/biomet/article/103/2/253/1744298>.
+here:
+<a href="https://academic.oup.com/biomet/article/103/2/253/1744298" class="uri">https://academic.oup.com/biomet/article/103/2/253/1744298</a>.
 Additional information can be found on their website:
-<http://dlin.web.unc.edu/software/intcens/>, which includes the `unireg`
-executable to run the G-transformation model, along with the
-documentation.
+<a href="http://dlin.web.unc.edu/software/intcens/" class="uri">http://dlin.web.unc.edu/software/intcens/</a>,
+which includes the `unireg` executable to run the G-transformation
+model, along with the documentation.
 
 The `unireg` executable ships with the `ahri` package and can be found
 on your system using:
 
 ``` r
-system.file("intcens", "unireg.exe", package = "ahri")
+system.file("unireg", "unireg.exe", package = "ahri")
 ```
 
-To demonstrate the G-transformation model, I use several `ahri`
-functions to prepare the data. The code below creates a mean centered
-age variable (`Age0`), Age0 squared (`Age2`), and an ever circumcised
-variable (`EverCircum`), which are time-varying.
+We start by loading the required packages.
 
 ``` r
 library(ahri)
 library(dplyr)
-
-# Set file paths
-home <- file.path(Sys.getenv("HOME"), "Seafile/Programs/R/ahri_home")
-getFiles <- setFiles('~/AHRI_Data/2019')
-
-# Set the global arguments
-Args <- setArgs(
-  Years=c(2005:2018), nSim=50,
-  Age=list(Mal=c(15, 54)))
-
-# Make the datasets and covariates
-hiv <- setHIV(Args)
-# Use only first 2000 participants for this example
-keepid <- unique(hiv$IIntID)[1:2000]
-hiv <- hiv[hiv$IIntID %in% keepid, ]
-# Get repeat-testers
-rtdat <- getRTData(hiv)
-# Make the data time-varying 
-gdat <- splitAtEarlyPos(rtdat)
-gdat <- setData(gdat, Args, time2="obs_end")
-# Make covariates
-gdat <- dplyr::mutate(gdat, 
-  Age0 = round(Age - mean(Age), 1),
-  Age2 = round(Age0^2, 1))
-gdat <- addCircumVar(gdat)
-# Make the time variable
-gdat <- group_by(gdat, IIntID) %>% 
-  dplyr::mutate(Time = as.integer(obs_end - min(obs_start)))
-select(gdat, -c(Age, AgeCat, Year, Time))
-# A tibble: 6,042 x 10
-# Groups:   IIntID [1,022]
-   IIntID Female late_neg   early_pos  obs_start  obs_end    sero_event  Age0
-    <int>  <int> <date>     <date>     <date>     <date>          <dbl> <dbl>
- 1     28      0 2006-10-06 NA         2005-10-19 2006-01-01          0   9.4
- 2     28      0 2006-10-06 NA         2006-01-01 2006-10-06          0  10.4
- 3     29      0 2013-03-22 NA         2011-06-02 2012-01-01          0  -9.6
- 4     29      0 2013-03-22 NA         2012-01-01 2013-01-01          0  -8.6
- 5     29      0 2013-03-22 NA         2013-01-01 2013-03-22          0  -8.6
- 6     30      0 2011-05-21 NA         2010-05-17 2011-01-01          0  -2.6
- 7     30      0 2011-05-21 NA         2011-01-01 2011-05-21          0  -2.6
- 8     36      0 2013-03-23 NA         2011-05-21 2012-01-01          0  -9.6
- 9     36      0 2013-03-23 NA         2012-01-01 2013-01-01          0  -8.6
-10     36      0 2013-03-23 NA         2013-01-01 2013-03-23          0  -8.6
-# ... with 6,032 more rows, and 2 more variables: Age2 <dbl>, EverCircum <dbl>
 ```
 
-The `unireg` executable takes a .txt file as input, so we must convert
-the .Rdata file to .txt.
+To demonstrate the G-transformation model, the `ahri` library comes with
+two datasets called `rtdat` and `gdat`. `rtdat` is the repeat-testers
+dataset that can be created with the `getRTData` function.
 
 ``` r
-# Select only needed variables
-idat <- select(gdat, IIntID, Time, sero_event, Age0, Age2, EverCircum)
-write.table(idat, file=file.path(home, "intcens/input_data.txt"),
-  row.names=FALSE, quote=FALSE)
-saveRDS(rtdat, file.path(home, "intcens/rtdat.Rda"))
+data(rtdat)
+rtdat
+# A tibble: 1,022 x 6
+   IIntID Female obs_start  late_neg   early_pos  sero_event
+    <int>  <int> <date>     <date>     <date>          <dbl>
+ 1     28      0 2005-10-19 2006-10-06 NA                  0
+ 2     29      0 2011-06-02 2013-03-22 NA                  0
+ 3     30      0 2010-05-17 2011-05-21 NA                  0
+ 4     36      0 2011-05-21 2013-03-23 NA                  0
+ 5     45      0 2010-09-11 2011-09-06 NA                  0
+ 6     56      0 2006-08-21 2007-10-10 NA                  0
+ 7     86      0 2005-10-19 2012-04-21 NA                  0
+ 8     97      0 2005-02-17 2007-09-18 NA                  0
+ 9    150      0 2006-09-05 2010-07-28 NA                  0
+10    163      0 2007-08-19 2008-11-18 NA                  0
+# ... with 1,012 more rows
 ```
 
-If you do not have access to the AHRI datasets, you can access
-truncated, ficticious versions of the `gdat` and `idat` datasets on the
-main Github page: <https://github.com/vando026/ahri>.
+Your `gdat` version of the dataset must have the same named columns and
+data types as the example `gdat` dataset for the G-imputation functions
+to work. The `gdat` dataset contains the time-varying covariates, such
+as a mean centered age variable (`Age0`), Age0 squared (`Age2`), and an
+ever circumcised variable (`EverCircum`), among others.
 
-We can now run the G-transformation model. The `ahri` library provides a
+``` r
+data(gdat)
+gdat
+# A tibble: 6,042 x 11
+# Groups:   IIntID [1,022]
+   IIntID  Year  Time sero_event obs_start  obs_end    late_neg   early_pos   Age0  Age2 EverCircum
+    <int> <int> <int>      <dbl> <date>     <date>     <date>     <date>     <dbl> <dbl>      <dbl>
+ 1     28  2005    74          0 2005-10-19 2006-01-01 2006-10-06 NA           9.4  88.4          0
+ 2     28  2006   352          0 2006-01-01 2006-10-06 2006-10-06 NA          10.4 108.           0
+ 3     29  2011   213          0 2011-06-02 2012-01-01 2013-03-22 NA          -9.6  92.2          0
+ 4     29  2012   579          0 2012-01-01 2013-01-01 2013-03-22 NA          -8.6  74            0
+ 5     29  2013   659          0 2013-01-01 2013-03-22 2013-03-22 NA          -8.6  74            0
+ 6     30  2010   229          0 2010-05-17 2011-01-01 2011-05-21 NA          -2.6   6.8          0
+ 7     30  2011   369          0 2011-01-01 2011-05-21 2011-05-21 NA          -2.6   6.8          0
+ 8     36  2011   225          0 2011-05-21 2012-01-01 2013-03-23 NA          -9.6  92.2          0
+ 9     36  2012   591          0 2012-01-01 2013-01-01 2013-03-23 NA          -8.6  74            0
+10     36  2013   672          0 2013-01-01 2013-03-23 2013-03-23 NA          -8.6  74            0
+# ... with 6,032 more rows
+```
+
+The `gdat` dataset will go to the `unireg` executable, which will
+estimate the effects of the covariates on the interval censored
+infection times. The `unireg` function takes a .txt file as input, so we
+must convert the .Rdata file to this format first. I write it to a
+folder on my home path (or whether you want to write it to).
+
+``` r
+home <- file.path(Sys.getenv("HOME"), "Seafile/Programs/R/ahri")
+write.table(gdat, file=file.path(home, "intcens/input_data.txt"),
+  row.names=FALSE, quote=FALSE)
+```
+
+We can now ready to run the analysis. The `ahri` library provides a
 convenient wrapper around the `unireg` executable, so that you can call
 it from the R console. The wrapper is called `uniReg` and includes
 various argument options. Please see the links that I provided above for
@@ -125,9 +125,8 @@ more information on these options.
 
 ``` r
 uniReg
-function (InFile, OutFile, Model, ID = NULL, inf = "Inf", iter = 5000, 
-    cthresh = 1e-04, r = 1, printout = FALSE, ign_stout = TRUE) 
-{
+function(InFile, OutFile, Model, ID=NULL, inf="Inf",
+  iter=5000, cthresh=0.0001, r=1.0, printout=FALSE, ign_stout=TRUE) {
     InFile <- paste("--in", InFile)
     OutFile <- paste("--out", OutFile)
     Model <- paste("--model", shQuote(Model))
@@ -137,19 +136,17 @@ function (InFile, OutFile, Model, ID = NULL, inf = "Inf", iter = 5000,
     R <- paste("--r", r)
     iter <- paste("--max_itr", iter)
     cthresh <- paste("--convergence_threshold", cthresh)
-    xpath <- system.file("intcens", "unireg.exe", package = "ahri")
+    xpath <- system.file("unireg", "unireg.exe", package = "ahri")
     if (Sys.getenv("OS") == "Windows_NT") {
-        system(command = paste(xpath, InFile, OutFile, Model, 
-            ID, Sep, iter, R, inf, cthresh, collapse = " "), 
-            show.output.on.console = printout)
-    }
-    else {
-        system(command = paste(xpath, InFile, OutFile, Model, 
-            ID, Sep, iter, R, inf, cthresh, collapse = " "), 
-            ignore.stdout = ign_stout)
+      system(command=paste(xpath, InFile, OutFile, Model, 
+        ID, Sep, iter, R, inf, cthresh, collapse=" "),
+        show.output.on.console=printout)
+    } else {
+      system(command=paste(xpath, InFile, OutFile, Model, 
+        ID, Sep, iter, R, inf, cthresh, collapse=" "),
+        ignore.stdout=ign_stout)
     }
 }
-<bytecode: 0x000000002ad4e840>
 <environment: namespace:ahri>
 ```
 
@@ -165,7 +162,7 @@ uniReg(
   Model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   ID="IIntID", printout=TRUE, ign_stout=FALSE, cthresh=0.01
 )
-[1] 127
+[1] 0
 ```
 
 The readUniRegResults function
@@ -229,16 +226,19 @@ with the ID, latest-negative and earliest-positive dates and 50 columns
 of infection dates.
 
 ``` r
-# Uncomment line below to get the R dataset
-# rtdat <- readRDS(file.path(home, "rtdat.Rda"))
+# Set the global arguments
+Args <- setArgs(
+  Years=c(2005:2018), nSim=50,
+  Age=list(Mal=c(15, 54)))
+
 gdates <- gImpute(gdat, ic_res, nSim=Args$nSim)
 gdates[1:5, 1:10]
   IIntID start_date obs_start late_neg early_pos   g1   g2   g3   g4   g5
-1    456      13067     13067     2166      3064 2999 2871 2446 2180 2999
-2   1267      16641     16641        0       348  325  328  335  326  324
-3   1290      17110     17110        0       531  447  440  324  331  332
-4   1356      12914     12914        0      2184  697  710 1413 1812 1191
-5   1432      13312     13312        0      2726  472  709 1785 2642 1819
+1    456      13067     13067     2166      3064 2867 2474 2642 2640 2640
+2   1267      16641     16641        0       348  335  324  333  325  326
+3   1290      17110     17110        0       531  334  457  472  457  334
+4   1356      12914     12914        0      2184 1413 1785  457 2061 1422
+5   1432      13312     13312        0      2726 2067 1824 2066 1418 1439
 ```
 
 Note that the *i* th column of infection times are prefixed by the
@@ -266,16 +266,16 @@ gdat_ex[gdat_ex$sero_event==1, ]
 # A tibble: 93 x 7
    IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
     <dbl>  <int> <date>     <date>     <date>          <dbl> <date>    
- 1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2013-12-27
- 2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-14
- 3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2018-01-26
- 4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2007-04-08
- 5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2007-09-28
+ 1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2013-08-17
+ 2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-24
+ 3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-10-05
+ 4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2009-03-24
+ 5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2012-02-09
  6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-07-24
- 7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2013-01-01
- 8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2008-01-22
- 9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2009-10-30
-10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2012-05-26
+ 7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2013-05-31
+ 8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2006-10-20
+ 9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2009-07-08
+10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2013-01-10
 # ... with 83 more rows
 ```
 
@@ -299,20 +299,20 @@ aggregate the seroconversion events and person-years.
 inc <- lapply(gdat50, AggByYear)
 MIaggregate(inc)
    Year sero_event    pyears
-1  2005       0.50 174.00772
-2  2006       5.76 381.13719
-3  2007       8.94 447.93763
-4  2008       7.78 482.45120
-5  2009       8.98 458.84342
-6  2010       7.84 443.40545
-7  2011       7.14 426.11411
-8  2012       8.30 383.16249
-9  2013      12.00 369.09914
-10 2014       8.70 358.46204
-11 2015       5.44 352.17265
-12 2016       5.28 287.12712
-13 2017       4.96 209.42248
-14 2018       1.38  91.83474
+1  2005       0.50 174.00684
+2  2006       5.60 381.13944
+3  2007       8.98 448.11428
+4  2008       8.34 482.42152
+5  2009       8.76 458.86450
+6  2010       7.60 442.93350
+7  2011       7.16 426.21996
+8  2012       8.86 382.72383
+9  2013      12.44 368.46204
+10 2014       7.90 358.11767
+11 2015       5.08 352.27592
+12 2016       5.12 287.61856
+13 2017       4.96 209.72134
+14 2018       1.70  91.87806
 ```
 
 Standard errors using Rubin’s rules
@@ -344,20 +344,20 @@ Multiple imputation results:
       with(mdat, glm(as.formula(sformula), family = poisson))
       MIcombine.default(mods)
             results          se
-Year2005 -13.055335 355.3617291
-Year2006  -4.217199   0.4869455
-Year2007  -3.944863   0.4337534
-Year2008  -4.168415   0.4797985
-Year2009  -3.985673   0.5072750
-Year2010  -4.061101   0.4365059
-Year2011  -4.151285   0.5456946
-Year2012  -3.880357   0.4867997
-Year2013  -3.450688   0.3751399
-Year2014  -3.765891   0.4874439
-Year2015  -4.231651   0.5876837
-Year2016  -4.062127   0.6000846
-Year2017  -3.841189   0.6974967
-Year2018  -5.606292 191.7898075
+Year2005 -12.792551 349.3918356
+Year2006  -4.261324   0.5399099
+Year2007  -3.935644   0.4151294
+Year2008  -4.108171   0.4996064
+Year2009  -4.004029   0.4804882
+Year2010  -4.107079   0.4882167
+Year2011  -4.132106   0.5109202
+Year2012  -3.802695   0.4504072
+Year2013  -3.414460   0.3733046
+Year2014  -3.874857   0.5328638
+Year2015  -4.343557   0.7166530
+Year2016  -4.067712   0.5487738
+Year2017  -3.802650   0.5923068
+Year2018  -6.250955 257.5213140
 ```
 
 The results show the estimates and standard errors in the untransformed
@@ -388,21 +388,21 @@ which we can pass to `MIpredict`.
 
 ``` r
 MIpredict(mods, newdata=pdat)
-              fit      se.fit           lci         uci
-2005 0.0002138651  0.07599948   -0.14874238   0.1491701
-2006 1.4739866694  0.71775124    0.06722008   2.8807533
-2007 1.9353868797  0.83948069    0.29003496   3.5807388
-2008 1.5476777666  0.74257346    0.09226052   3.0030950
-2009 1.8579928382  0.94251337    0.01070058   3.7052851
-2010 1.7230030987  0.75210102    0.24891218   3.1970940
-2011 1.5744176312  0.85915127   -0.10948792   3.2583232
-2012 2.0643449342  1.00492251    0.09473301   4.0339569
-2013 3.1723815451  1.19008697    0.83985394   5.5049091
-2014 2.3146968514  1.12828488    0.10329912   4.5260946
-2015 1.4528382207  0.85380936   -0.22059738   3.1262738
-2016 1.7212371927  1.03288796   -0.30318602   3.7456604
-2017 2.1468050815  1.49738944   -0.78802429   5.0816345
-2018 0.3674669193 70.47640969 -137.76375784 138.4986917
+              fit      se.fit           lci        uci
+2005 0.0002781414  0.09718034  -0.190191825  0.1907481
+2006 1.4103613878  0.76146803  -0.082088534  2.9028113
+2007 1.9533108699  0.81087684   0.364021473  3.5426003
+2008 1.6437806214  0.82124333   0.034173280  3.2533880
+2009 1.8241992576  0.87650625   0.106278582  3.5421199
+2010 1.6455778077  0.80339861   0.070945458  3.2202102
+2011 1.6049050403  0.81997835  -0.002222996  3.2120331
+2012 2.2310559459  1.00488359   0.261520297  4.2005916
+2013 3.2894154815  1.22795381   0.882670247  5.6961607
+2014 2.0757306206  1.10608178  -0.092149835  4.2436111
+2015 1.2990236419  0.93094920  -0.525603265  3.1236505
+2016 1.7116502757  0.93930890  -0.129361340  3.5526619
+2017 2.2311563144  1.32152896  -0.358992844  4.8213055
+2018 0.1928612111 49.66587250 -97.150460145 97.5361826
 ```
 
 Obviously, these estimates are nonsense because we selected only 1500
@@ -464,7 +464,7 @@ uniReg(
   OutFile = file.path(home, "intcens/res_dat_mnth.txt"),
   Model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   ID="IIntID", printout=TRUE, ign_stout=FALSE, cthresh=0.01)
-[1] 127
+[1] 0
 
 ic_res_mnth <- readUniRegResults(
   File=file.path(home, "intcens/res_dat_mnth.txt"))
@@ -482,21 +482,21 @@ gdat50_mnth <- lapply(seq(Args$nSim), function(i)
   splitAtSeroDate(getGImpute(rtdat, gdates_mnth, i))) 
 gdat50_mnth <- lapply(gdat50_mnth, AggByYear)
 MIaggregate(gdat50_mnth)
-   Year sero_event   pyears
-1  2005       1.08 173.7710
-2  2006       6.90 380.3462
-3  2007       7.64 447.2618
-4  2008       8.60 482.3232
-5  2009       8.14 458.6550
-6  2010       7.56 442.8991
-7  2011       6.82 426.3619
-8  2012       9.82 382.6507
-9  2013      12.08 367.9939
-10 2014       7.68 358.0142
-11 2015       4.90 351.8704
-12 2016       5.78 287.0098
-13 2017       4.44 209.1483
-14 2018       1.56  91.8210
+   Year sero_event    pyears
+1  2005       1.12 173.77599
+2  2006       6.72 380.46138
+3  2007       7.58 447.57268
+4  2008       8.82 482.17073
+5  2009       8.18 458.54565
+6  2010       7.54 442.95748
+7  2011       7.14 426.06932
+8  2012       9.82 382.45049
+9  2013      11.10 368.33544
+10 2014       7.58 358.52008
+11 2015       5.64 352.34174
+12 2016       5.68 287.07691
+13 2017       4.70 209.01257
+14 2018       1.38  91.73016
 ```
 
 For this example, we don’t see much improvement in time because the
