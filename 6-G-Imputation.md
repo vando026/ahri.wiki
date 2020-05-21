@@ -18,7 +18,7 @@ timing of the HIV seroconversion date. This approach is an improvement
 over single random-point imputation, which assumes that the
 seroconversion date is uniformly distributed over the censored interval.
 The G-imputation method is described in detail here:
-<https://journals.sagepub.com/doi/full/10.1177/0962280219829892>
+<a href="https://journals.sagepub.com/doi/full/10.1177/0962280219829892" class="uri">https://journals.sagepub.com/doi/full/10.1177/0962280219829892</a>
 
 The G-imputation method has two steps. In step 1, a G-transformation
 model is used to estimate the effects of covariates on the interval
@@ -35,11 +35,11 @@ The unireg function
 
 The first step is to use a G-imputation model described by Zeng et al.,
 which can be found here:
-<https://academic.oup.com/biomet/article/103/2/253/1744298>. Additional
-information can be found on their website:
-<http://dlin.web.unc.edu/software/intcens/>, which includes the `unireg`
-executable to run the G-transformation model, along with the
-documentation.
+<a href="https://academic.oup.com/biomet/article/103/2/253/1744298" class="uri">https://academic.oup.com/biomet/article/103/2/253/1744298</a>.
+Additional information can be found on their website:
+<a href="http://dlin.web.unc.edu/software/intcens/" class="uri">http://dlin.web.unc.edu/software/intcens/</a>,
+which includes the `unireg` program executable to run the
+G-transformation model, along with the documentation.
 
 The `unireg` executable ships with the `ahri` package and can be found
 on your system using:
@@ -58,35 +58,25 @@ data(gdat)
 gdat
 # A tibble: 6,042 x 11
 # Groups:   IIntID [1,022]
-   IIntID  Year  Time sero_event obs_start  obs_end    late_neg   early_pos 
-    <int> <int> <int>      <dbl> <date>     <date>     <date>     <date>    
- 1     28  2005    74          0 2005-10-19 2006-01-01 2006-10-06 NA        
- 2     28  2006   352          0 2006-01-01 2006-10-06 2006-10-06 NA        
- 3     29  2011   213          0 2011-06-02 2012-01-01 2013-03-22 NA        
- 4     29  2012   579          0 2012-01-01 2013-01-01 2013-03-22 NA        
- 5     29  2013   659          0 2013-01-01 2013-03-22 2013-03-22 NA        
- 6     30  2010   229          0 2010-05-17 2011-01-01 2011-05-21 NA        
- 7     30  2011   369          0 2011-01-01 2011-05-21 2011-05-21 NA        
- 8     36  2011   225          0 2011-05-21 2012-01-01 2013-03-23 NA        
- 9     36  2012   591          0 2012-01-01 2013-01-01 2013-03-23 NA        
-10     36  2013   672          0 2013-01-01 2013-03-23 2013-03-23 NA        
-# ... with 6,032 more rows, and 3 more variables: Age0 <dbl>, Age2 <dbl>,
-#   EverCircum <dbl>
+   IIntID  Year  Time sero_event obs_start  obs_end    late_neg   early_pos   Age0  Age2 EverCircum
+    <int> <int> <int>      <dbl> <date>     <date>     <date>     <date>     <dbl> <dbl>      <dbl>
+ 1     28  2005    74          0 2005-10-19 2006-01-01 2006-10-06 NA           9.4  88.4          0
+ 2     28  2006   352          0 2006-01-01 2006-10-06 2006-10-06 NA          10.4 108.           0
+ 3     29  2011   213          0 2011-06-02 2012-01-01 2013-03-22 NA          -9.6  92.2          0
+ 4     29  2012   579          0 2012-01-01 2013-01-01 2013-03-22 NA          -8.6  74            0
+ 5     29  2013   659          0 2013-01-01 2013-03-22 2013-03-22 NA          -8.6  74            0
+ 6     30  2010   229          0 2010-05-17 2011-01-01 2011-05-21 NA          -2.6   6.8          0
+ 7     30  2011   369          0 2011-01-01 2011-05-21 2011-05-21 NA          -2.6   6.8          0
+ 8     36  2011   225          0 2011-05-21 2012-01-01 2013-03-23 NA          -9.6  92.2          0
+ 9     36  2012   591          0 2012-01-01 2013-01-01 2013-03-23 NA          -8.6  74            0
+10     36  2013   672          0 2013-01-01 2013-03-23 2013-03-23 NA          -8.6  74            0
+# ... with 6,032 more rows
 ```
 
-We `gdat` dataset shows the test times and covariate values for the
+The `gdat` dataset shows the test times and covariate values for the
 participants. In this example, we will use the following time-varying
-covariates: mean centered age (`Age0`), Age0 squared (`Age2`), and an
-ever circumcised variable (`EverCircum`). When using your own dataset,
-please note the following:
-
--   You can use and name your own covariates.
--   For the `uniReg` function below, the variables `IIntID`, `Time`, and
-    `sero_event` are needed. The variables must be named this way, and
-    have the same data types.
--   For use with other `ahri` functions (as described below), the
-    `obs_start`, `obs_end`, `late_neg`, and `early_pos` variables are
-    needed and must be named this way.
+covariates: mean centered age (`Age0`), mean-centered age-squared
+(`Age2`), and an ever circumcised variable (`EverCircum`).
 
 We will pass the `gdat` dataset to the G-imputation model, which will
 estimate the effects of the covariates on the interval censored
@@ -96,10 +86,6 @@ wrapper is called `uniReg` and includes various argument options. Please
 see the links that I provided above for more information on these
 options. Also see the `ahri` help file by typing `?uniReg` in the R
 console.
-
-``` r
-uniReg
-```
 
 The `uniReg` takes a .txt file as input, so we must convert `gdat` to
 this format first. I write it to a folder on my home path (or whether
@@ -127,6 +113,12 @@ uniReg(
 )
 [1] 0
 ```
+
+Please note that for the standalone `unireg` program, you can use any
+variable name. However, when using the `uniReg` wrapper, you must use a
+dataset with the variables names `IIntID`, `Time`, and `sero_event`, as
+demonstrated above. These names are needed for integration with other
+`ahri` functions.
 
 The readUniRegResults function
 ------------------------------
@@ -206,11 +198,11 @@ impute (`nSim`).
 gdates <- gImpute(gdat, ureg_res, nSim=Args$nSim)
 gdates[1:5, 1:10]
   IIntID start_date obs_start late_neg early_pos   g1   g2   g3   g4   g5
-1    456      13067     13067     2166      3064 2397 2446 2321 2999 2446
-2   1267      16641     16641        0       348  324  326  326  326  324
-3   1290      17110     17110        0       531  331  333  467  467  326
-4   1356      12914     12914        0      2184 1443 1406 2066 1247 1191
-5   1432      13312     13312        0      2726 2061  711 1953  711 2642
+1    456      13067     13067     2166      3064 2440 2871 2999 3004 2440
+2   1267      16641     16641        0       348  335  324  334  335  334
+3   1290      17110     17110        0       531  326  440  513  326  513
+4   1356      12914     12914        0      2184  678 1439 1228 1412  333
+5   1432      13312     13312        0      2726 1950  472 2061 2475 2446
 ```
 
 Note that the *i* th column of infection times are prefixed by the
@@ -224,8 +216,8 @@ The getGImpute function
 
 Let’s use the imputed infections dates to calculate the annual incidence
 of infection. To do this, we first need to merge the imputed infections
-data with the test data. For convenience, a repeat-testers dataset
-(`rtdat`) is provided with this demonstration.
+data with the repeat-tester data. For convenience, a repeat-testers
+dataset (`rtdat`) is provided with this demonstration.
 
 ``` r
 data(rtdat)
@@ -246,10 +238,11 @@ rtdat
 # ... with 1,012 more rows
 ```
 
-These are the same individuals from the `gdat` dataset, but with one
+These are the same repeat-testers from the `gdat` dataset, but with one
 repeat-tester per row and with the relevant test dates. Note, these test
 dates are required and must be named this way for the following `ahri`
-functions to work.
+functions to work. The repeat-tester dataset must have these exact names
+for the subsequent `ahri` functions to work.
 
 We want to merge in the *i* th column of imputed infections and create a
 new dataset. The `getGImpute` function achieves this task, which takes
@@ -266,16 +259,16 @@ gdat_ex[gdat_ex$sero_event==1, ]
 # A tibble: 93 x 7
    IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
     <dbl>  <int> <date>     <date>     <date>          <dbl> <date>    
- 1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2012-05-04
- 2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-13
- 3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-10-02
- 4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2009-04-23
- 5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2012-02-03
- 6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-04-08
- 7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2011-07-07
- 8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2007-10-11
- 9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2012-03-24
-10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2013-01-10
+ 1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2012-06-16
+ 2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-24
+ 3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-09-27
+ 4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2007-03-20
+ 5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2011-10-15
+ 6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-08-27
+ 7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2013-05-30
+ 8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2006-10-23
+ 9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2011-06-17
+10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2011-11-06
 # ... with 83 more rows
 ```
 
@@ -299,20 +292,20 @@ aggregate the seroconversion events and person-years.
 inc <- lapply(gdat50, AggByYear)
 MIaggregate(inc)
    Year sero_event    pyears
-1  2005       0.36 174.01183
-2  2006       5.38 381.37062
-3  2007       8.54 448.46631
-4  2008       8.36 483.16249
-5  2009       9.30 459.05960
-6  2010       7.44 443.50965
-7  2011       6.98 426.83159
-8  2012       8.98 383.24709
-9  2013      12.32 368.86905
-10 2014       8.28 358.43844
-11 2015       5.30 352.15803
-12 2016       5.46 287.25109
-13 2017       4.60 209.66023
-14 2018       1.70  91.87001
+1  2005       0.58 174.00838
+2  2006       5.14 381.23291
+3  2007       8.96 448.46352
+4  2008       8.30 482.92901
+5  2009       9.82 458.59959
+6  2010       7.38 442.56663
+7  2011       7.18 425.58549
+8  2012       8.66 382.33550
+9  2013      12.62 367.89640
+10 2014       7.88 357.90806
+11 2015       4.88 351.86601
+12 2016       5.32 287.12832
+13 2017       4.44 209.66505
+14 2018       1.84  91.93073
 ```
 
 Standard errors using Rubin’s rules
@@ -344,20 +337,20 @@ Multiple imputation results:
       with(mdat, glm(as.formula(sformula), family = poisson))
       MIcombine.default(mods)
             results          se
-Year2005 -14.145980 378.2973444
-Year2006  -4.287154   0.5026771
-Year2007  -3.983885   0.4173877
-Year2008  -4.112273   0.5167873
-Year2009  -3.931205   0.4305642
-Year2010  -4.130769   0.4882566
-Year2011  -4.162750   0.5227360
-Year2012  -3.786748   0.4367321
-Year2013  -3.419218   0.3554298
-Year2014  -3.815031   0.4862073
-Year2015  -4.298896   0.7109533
-Year2016  -4.060079   0.6838454
-Year2017  -3.889394   0.6431384
-Year2018  -6.800439 293.2667686
+Year2005 -11.983293 330.8356830
+Year2006  -4.341175   0.5331488
+Year2007  -3.941056   0.4233678
+Year2008  -4.119514   0.5209248
+Year2009  -3.880383   0.4363457
+Year2010  -4.141230   0.5123786
+Year2011  -4.150442   0.5908867
+Year2012  -3.830617   0.4750178
+Year2013  -3.398448   0.3730898
+Year2014  -3.882676   0.5716397
+Year2015  -4.353768   0.6394339
+Year2016  -4.048116   0.5954321
+Year2017  -3.938597   0.6831308
+Year2018  -5.855374 209.8347521
 ```
 
 The results show the estimates and standard errors in the untransformed
@@ -388,21 +381,21 @@ which we can pass to `MIpredict`.
 
 ``` r
 MIpredict(mods, newdata=pdat)
-              fit      se.fit          lci        uci
-2005 7.185866e-05  0.02718394  -0.05320768  0.0533514
-2006 1.374399e+00  0.69087875   0.02030131  2.7284962
-2007 1.861318e+00  0.77689146   0.33863918  3.3839978
-2008 1.637052e+00  0.84600797  -0.02109275  3.2951975
-2009 1.962002e+00  0.84476791   0.30628769  3.6177171
-2010 1.607051e+00  0.78465351   0.06915882  3.1449441
-2011 1.556470e+00  0.81362277  -0.03820166  3.1511410
-2012 2.266919e+00  0.99003653   0.32648351  4.2073554
-2013 3.273801e+00  1.16360662   0.99317414  5.5544283
-2014 2.203703e+00  1.07145651   0.10368709  4.3037194
-2015 1.358354e+00  0.96572621  -0.53443457  3.2511426
-2016 1.724766e+00  1.17947301  -0.58695895  4.0364903
-2017 2.045774e+00  1.31571543  -0.53298135  4.6245284
-2018 1.113286e-01 32.64897180 -63.87948028 64.1021374
+              fit     se.fit           lci         uci
+2005 0.0006247729  0.2066972 -4.044942e-01   0.4057438
+2006 1.3021218951  0.6942247 -5.853352e-02   2.6627773
+2007 1.9427681101  0.8225055  3.306869e-01   3.5548493
+2008 1.6252412487  0.8466284 -3.411991e-02   3.2846024
+2009 2.0642908301  0.9007445  2.988640e-01   3.8297176
+2010 1.5903279382  0.8148501 -6.748822e-03   3.1874047
+2011 1.5757453241  0.9310869 -2.491514e-01   3.4006421
+2012 2.1696232889  1.0306097  1.496654e-01   4.1895812
+2013 3.3425093562  1.2470560  8.983244e-01   5.7866943
+2014 2.0595641272  1.1773286 -2.479574e-01   4.3670857
+2015 1.2858271507  0.8222015 -3.256581e-01   2.8973124
+2016 1.7455224421  1.0393401 -2.915468e-01   3.7825917
+2017 1.9475510870  1.3304322 -6.600481e-01   4.5551503
+2018 0.2864464487 60.1064195 -1.175200e+02 118.0928640
 ```
 
 Obviously, these estimates are nonsense because we selected only 1500
@@ -483,20 +476,20 @@ gdat50_mnth <- lapply(seq(Args$nSim), function(i)
 gdat50_mnth <- lapply(gdat50_mnth, AggByYear)
 MIaggregate(gdat50_mnth)
    Year sero_event    pyears
-1  2005       1.12 173.74801
-2  2006       6.86 380.40794
-3  2007       7.82 447.23455
-4  2008       8.70 481.96813
-5  2009       7.94 458.41336
-6  2010       7.40 442.67696
-7  2011       7.08 426.12753
-8  2012      10.62 382.09802
-9  2013      11.60 367.66450
-10 2014       7.30 357.75398
-11 2015       4.88 351.81470
-12 2016       5.18 287.12936
-13 2017       4.98 209.46119
-14 2018       1.52  91.74379
+1  2005       1.20 173.75398
+2  2006       6.50 380.46719
+3  2007       7.78 447.55203
+4  2008       8.90 482.42327
+5  2009       8.54 458.22007
+6  2010       6.98 442.86867
+7  2011       6.32 426.37656
+8  2012      10.34 383.03162
+9  2013      11.70 368.39370
+10 2014       7.48 358.58229
+11 2015       5.08 352.43565
+12 2016       5.76 287.31461
+13 2017       4.96 209.53435
+14 2018       1.46  91.79357
 ```
 
 For this example, we don’t see much improvement in time because the
