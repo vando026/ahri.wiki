@@ -84,7 +84,7 @@ Setting the file paths
 The setFiles function
 ---------------------
 
-The first thing to do set the file paths to the AHRI datasets. We use
+The first thing to do is set the file paths to the AHRI datasets. We use
 the `setFiles` function for this and assign it to the name `getFiles`.
 **The `getFiles` name is required.** In this example, I point `getFiles`
 to the 2019 release cycle.
@@ -142,4 +142,4 @@ getFiles <- setFiles(
   hivfile="RD06-99 HIV Surveillance")
 ```
 
-(This document was compiled with `ahri` version 1.0.1 )
+(This document was compiled with `ahri` version 1.1.1 )

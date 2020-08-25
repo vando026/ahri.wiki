@@ -213,19 +213,19 @@ rtdat <- getRTData(hiv)
 idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
 idat
 # A tibble: 82,934 x 13
-   IIntID Female late_neg   early_pos  sero_date  obs_start  obs_end    sero_event  Year  Time   Age AgeCat
-    <int>  <int> <date>     <date>     <date>     <date>     <date>          <dbl> <int> <dbl> <dbl> <fct> 
- 1     17      1 2011-08-06 2017-10-17 2012-07-20 2008-01-01 2009-01-01          0  2008   366    40 [40,4~
- 2     17      1 2011-08-06 2017-10-17 2012-07-20 2009-01-01 2010-01-01          0  2009   365    41 [40,4~
- 3     17      1 2011-08-06 2017-10-17 2012-07-20 2010-01-01 2011-01-01          0  2010   365    42 [40,4~
- 4     17      1 2011-08-06 2017-10-17 2012-07-20 2011-01-01 2012-01-01          0  2011   365    43 [40,4~
- 5     17      1 2011-08-06 2017-10-17 2012-07-20 2012-01-01 2012-07-20          1  2012   201    44 [40,4~
- 6     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,2~
- 7     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,2~
- 8     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,2~
- 9     30      0 2011-05-21 NA         NA         2008-01-01 2009-01-01          0  2008   366    23 [20,2~
-10     30      0 2011-05-21 NA         NA         2009-01-01 2010-01-01          0  2009   365    24 [20,2~
-# ... with 82,924 more rows, and 1 more variable: tscale <dbl>
+   IIntID Female late_neg   early_pos  sero_date  obs_start  obs_end    sero_event  Year  Time   Age AgeCat  tscale
+    <int>  <int> <date>     <date>     <date>     <date>     <date>          <dbl> <int> <dbl> <dbl> <fct>    <dbl>
+ 1     17      1 2011-08-06 2017-10-17 2012-07-20 2008-01-01 2009-01-01          0  2008   366    40 [40,45)  1.00 
+ 2     17      1 2011-08-06 2017-10-17 2012-07-20 2009-01-01 2010-01-01          0  2009   365    41 [40,45)  0.999
+ 3     17      1 2011-08-06 2017-10-17 2012-07-20 2010-01-01 2011-01-01          0  2010   365    42 [40,45)  0.999
+ 4     17      1 2011-08-06 2017-10-17 2012-07-20 2011-01-01 2012-01-01          0  2011   365    43 [40,45)  0.999
+ 5     17      1 2011-08-06 2017-10-17 2012-07-20 2012-01-01 2012-07-20          1  2012   201    44 [40,45)  0.550
+ 6     29      0 2013-03-22 NA         NA         2011-06-02 2012-01-01          0  2011   213    18 [15,20)  0.583
+ 7     29      0 2013-03-22 NA         NA         2012-01-01 2013-01-01          0  2012   366    19 [15,20)  1.00 
+ 8     29      0 2013-03-22 NA         NA         2013-01-01 2013-03-22          0  2013    80    19 [15,20)  0.219
+ 9     30      0 2011-05-21 NA         NA         2008-01-01 2009-01-01          0  2008   366    23 [20,25)  1.00 
+10     30      0 2011-05-21 NA         NA         2009-01-01 2010-01-01          0  2009   365    24 [20,25)  0.999
+# ... with 82,924 more rows
 ```
 
 Behind the scenes, the `getIncData` calls some functions that you should
@@ -233,13 +233,15 @@ already be familiar with.
 
 ``` r
 getIncData 
-function(rtdat, bdat, Args, func=identity) {
-  dat <- Args$imputeMethod(rtdat)
-  edat <- splitAtSeroDate(dat) 
-  edat <- setData(edat, Args, time2="obs_end", birthdate=bdat)
-  edat <- mutate(edat, tscale = Time/365.25)
-  func(edat)
+function (rtdat, bdat, Args, func = identity) 
+{
+    dat <- Args$imputeMethod(rtdat)
+    edat <- splitAtSeroDate(dat)
+    edat <- setData(edat, Args, time2 = "obs_end", birthdate = bdat)
+    edat <- mutate(edat, tscale = Time/365.25)
+    func(edat)
 }
+<bytecode: 0x000000003653ccb8>
 <environment: namespace:ahri>
 ```
 
@@ -323,7 +325,7 @@ The AggFunc factory
 Let’s say that you wanted to do multiple imputations on more than one
 grouping variable, say by age category and sex. To do this we use the
 function factory `AggFunc`, which is a wrapper around R’s `aggregate`
-function. In this case, we can use R forumla syntax to pass the grouping
+function. In this case, we can use R formula syntax to pass the grouping
 variables as an argument to `AggFun` like so:
 
 ``` r
@@ -509,7 +511,6 @@ So from scratch, to calculate the HIV incidence rate for one imputed
 dataset, you would do:
 
 ``` r
-
 Args <- setArgs(Years=c(2008:2018), 
   Age=list(All=c(15, 45)), nSim=1,
   imputeMethod=imputeRandomPoint)
@@ -533,4 +534,4 @@ MIpredict(mod, newdata=age_dat)
 2018 2.564422 0.3423278 1.893472 3.235372
 ```
 
-(This document was compiled with `ahri` version 1.0.1 )
+(This document was compiled with `ahri` version 1.1.1 )
