@@ -34,13 +34,7 @@ year. For example, the path to my root folder is
 
     AHRI_Data
     |
-    |--- 2017
-    |     RD05-99 ACDIS HIV All.dta
-    |     SurveillanceEpisodesExtended.dta
-    |     RD03-99 ACDIS WGH ALL.dta
-    |     RD04-99 ACDIS MGH ALL.dta
-    |     RD01-03 ACDIS BoundedStructures.dta      
-    |---2018
+    |--- 2018
     |     RD05-99 ACDIS HIV All.dta
     |     SurveillanceEpisodesExtended.dta
     |     RD03-99 ACDIS WGH ALL.dta
@@ -52,8 +46,14 @@ year. For example, the path to my root folder is
     |     RD03-99 ACDIS WGH ALL.dta
     |     RD04-99 ACDIS MGH ALL.dta
     |     RD01-03 ACDIS BoundedStructures.dta      
+    |---2020
+    |     RD05-99 ACDIS HIV All.dta
+    |     SurveillanceEpisodes.dta
+    |     RD03-99 ACDIS WGH ALL.dta
+    |     RD04-99 ACDIS MGH ALL.dta
+    |     RD01-03 ACDIS BoundedStructures.dta      
 
-So folder 2019 holds the datasets from the 2019 release year. Please
+So folder 2020 holds the datasets from the 2020 release year. Please
 make sure you are putting the datasets in the proper release year
 folder.
 
