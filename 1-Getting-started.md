@@ -87,10 +87,10 @@ The setFiles function
 The first thing to do is set the file paths to the AHRI datasets. We use
 the `setFiles` function for this and assign it to the name `getFiles`.
 **The `getFiles` name is required.** In this example, I point `getFiles`
-to the 2019 release cycle.
+to the 2020 release cycle.
 
 ``` r
-getFiles <- setFiles(folder="C:/Users/alainv/AHRI_Data/2019")
+getFiles <- setFiles(folder="C:/Users/alainv/AHRI_Data/2020")
 ```
 
 You can inspect the file paths by printing them out:
@@ -98,19 +98,19 @@ You can inspect the file paths by printing them out:
 ``` r
 getFiles()[1:5]
 $hivfile
-[1] "C:/Users/alainv/AHRI_Data/2019/RD05-99 ACDIS HIV All.dta"
+[1] "C:/Users/alainv/AHRI_Data/2020/RD05-99 ACDIS HIV All.dta"
 
 $epifile
-[1] "C:/Users/alainv/AHRI_Data/2019/SurveillanceEpisodesExtended.dta"
+[1] "C:/Users/alainv/AHRI_Data/2020/SurveillanceEpisodes.dta"
 
 $wghfile
-[1] "C:/Users/alainv/AHRI_Data/2019/RD03-99 ACDIS WGH ALL.dta"
+[1] "C:/Users/alainv/AHRI_Data/2020/RD03-99 ACDIS WGH ALL.dta"
 
 $mghfile
-[1] "C:/Users/alainv/AHRI_Data/2019/RD04-99 ACDIS MGH ALL.dta"
+[1] "C:/Users/alainv/AHRI_Data/2020/RD04-99 ACDIS MGH ALL.dta"
 
 $bsifile
-[1] "C:/Users/alainv/AHRI_Data/2019/RD01-03 ACDIS BoundedStructures.dta"
+[1] "C:/Users/alainv/AHRI_Data/2020/RD01-03 ACDIS BoundedStructures.dta"
 ```
 
 If you ommit the folder argument then `setFiles()` will bring up a
@@ -122,10 +122,10 @@ Changing to different release versions
 
 Since the default .dta names should be consistent, the only parameter
 that needs to be changed is the folder path. Thus, to call in the .dta
-datasets from the 2018 release cycle, I would do:
+datasets from the 2019 release cycle, I would do:
 
 ``` r
-getFiles <- setFiles(folder="C:/Users/alainv/AHRI_Data/2018")
+getFiles <- setFiles(folder="C:/Users/alainv/AHRI_Data/2019")
 ```
 
 Each time you start a new `R` session, the `ahri` library will prompt
@@ -138,8 +138,9 @@ to do this only if you know what you are doing.
 
 ``` r
 getFiles <- setFiles(
-  folder="C:/Users/alainv/AHRI_Data/2018",
-  hivfile="RD06-99 HIV Surveillance")
+  folder="C:/Users/alainv/AHRI_Data/2020",
+  hivfile="RD06-99 HIV Surveillance.dta",
+  epifile="SurveillanceEpisodes.dta")
 ```
 
-(This document was compiled with `ahri` version 1.1.1 )
+(This document was compiled with `ahri` version 1.1.2 )
