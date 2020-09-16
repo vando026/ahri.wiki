@@ -140,7 +140,7 @@ to do this only if you know what you are doing.
 getFiles <- setFiles(
   folder="C:/Users/alainv/AHRI_Data/2020",
   hivfile="RD06-99 HIV Surveillance.dta",
-  epifile="SurveillanceEpisodes.dta")
+  epifile="SurveillanceEpisodesExtended.dta")
 ```
 
 (This document was compiled with `ahri` version 1.1.2 )
