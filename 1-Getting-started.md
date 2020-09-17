@@ -10,12 +10,12 @@ AHRI default datasets
 =====================
 
 For the `ahri` library to work, you will need to request five default
-datasets from the AHRI Data Centre. For the 2019 release cycle, these
+datasets from the AHRI Data Centre. For the 2020 release cycle, these
 default datasets are called:
 
 -   RD05-99 ACDIS HIV All.dta
 
--   SurveillanceEpisodesExtended.dta
+-   SurveillanceEpisodes.dta
 
 -   RD03-99 ACDIS WGH ALL.dta
 
@@ -115,7 +115,7 @@ $bsifile
 
 If you ommit the folder argument then `setFiles()` will bring up a
 graphical dialogue box where you can point and click your way to the
-folder.
+appropriate data folder.
 
 Changing to different release versions
 --------------------------------------
