@@ -1,4 +1,5 @@
--   [AHRI default datasets](#ahri-default-datasets)
+-   [AHRI standard production
+    datasets](#ahri-standard-production-datasets)
     -   [Folder structure](#folder-structure)
     -   [Install the library](#install-the-library)
 -   [Setting the file paths](#setting-the-file-paths)
@@ -6,12 +7,12 @@
     -   [Changing to different release
         versions](#changing-to-different-release-versions)
 
-AHRI default datasets
-=====================
+AHRI standard production datasets
+=================================
 
-For the `ahri` library to work, you will need to request five default
-datasets from the AHRI Data Centre. For the 2020 release cycle, these
-default datasets are called:
+For the `ahri` library to work, you will need to request five standard
+production datasets from the AHRI Data Centre. For the 2020 release
+cycle, these standard production datasets are called:
 
 -   RD05-99 ACDIS HIV All.dta
 
@@ -26,10 +27,10 @@ default datasets are called:
 Folder structure
 ----------------
 
-AHRI releases updates of the default .dta datasets annually, so it is
-important to agree on a common folder structure. A suggested folder
-structure is to create a root folder with subfolders for the release
-year. For example, the path to my root folder is
+AHRI releases updates of the standard production .dta datasets annually,
+so it is important to agree on a common folder structure. A suggested
+folder structure is to create a root folder with subfolders for the
+release year. For example, the path to my root folder is
 `C:\Users\alainv\AHRI_Data`, and the folder structure looks like:
 
     AHRI_Data
@@ -120,9 +121,9 @@ appropriate data folder.
 Changing to different release versions
 --------------------------------------
 
-Since the default .dta names should be consistent, the only parameter
-that needs to be changed is the folder path. Thus, to call in the .dta
-datasets from the 2019 release cycle, I would do:
+Since the standard production .dta names should be consistent, the only
+parameter that needs to be changed is the folder path. Thus, to call in
+the .dta datasets from the 2019 release cycle, I would do:
 
 ``` r
 getFiles <- setFiles(folder="C:/Users/alainv/AHRI_Data/2019")
@@ -143,4 +144,4 @@ getFiles <- setFiles(
   epifile="SurveillanceEpisodesExtended.dta")
 ```
 
-(This document was compiled with `ahri` version 1.1.2 )
+(This document was compiled with `ahri` version 1.2.0 )
