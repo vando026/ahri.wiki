@@ -80,7 +80,7 @@ earliest HIV-positive test dates.
 ``` r
 mdat <- imputeMidPoint(rtdat)
 ex_ids <- c(16, 17, 47, 236, 241, 259)
-filter(mdat, IIntID %in% ex_ids)
+dplyr::filter(mdat, IIntID %in% ex_ids)
 # A tibble: 6 x 7
   IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
    <int>  <int> <date>     <date>     <date>          <dbl> <date>    
@@ -98,7 +98,7 @@ rate estimation with the AHRI data.
 
 ``` r
 edat <- imputeEndPoint(rtdat) 
-filter(edat, IIntID %in% ex_ids)
+dplyr::filter(edat, IIntID %in% ex_ids)
 # A tibble: 6 x 7
   IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
    <int>  <int> <date>     <date>     <date>          <dbl> <date>    
@@ -118,7 +118,7 @@ dates.
 ``` r
 set.seed(1234)
 rdat <- imputeMidPoint(rtdat)
-filter(rdat, IIntID %in% ex_ids)
+dplyr::filter(rdat, IIntID %in% ex_ids)
 # A tibble: 6 x 7
   IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
    <int>  <int> <date>     <date>     <date>          <dbl> <date>    
@@ -241,7 +241,7 @@ function (rtdat, bdat, Args, func = identity)
     edat <- mutate(edat, tscale = Time/365.25)
     func(edat)
 }
-<bytecode: 0x000000003653ccb8>
+<bytecode: 0x0000000021c4b160>
 <environment: namespace:ahri>
 ```
 
@@ -514,12 +514,11 @@ dataset, you would do:
 Args <- setArgs(Years=c(2008:2018), 
   Age=list(All=c(15, 45)), nSim=1,
   imputeMethod=imputeRandomPoint)
-age_dat <- getAgeYear(dat=setHIV(Args))
 rtdat <- getRTData()
 idat <- getIncData(rtdat, bdat=getBirthDate(), Args)
 sformula <- "sero_event ~ - 1 + as.factor(Year) + as.factor(Year):Age + offset(log(tscale))"
 mod <- stats::glm(as.formula(sformula), data=idat, family=poisson)
-MIpredict(mod, newdata=age_dat)
+MIpredict(mod, newdata=getAgeYear(dat=setHIV(Args)))
           fit    se.fit      lci      uci
 2008 3.873512 0.2229561 3.436526 4.310498
 2009 3.606095 0.2264588 3.162244 4.049946
@@ -534,4 +533,4 @@ MIpredict(mod, newdata=age_dat)
 2018 2.564422 0.3423278 1.893472 3.235372
 ```
 
-(This document was compiled with `ahri` version 1.1.1 )
+(This document was compiled with `ahri` version 1.2.0 )

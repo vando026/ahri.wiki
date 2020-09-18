@@ -16,13 +16,13 @@ Reading in the data
 In this document, I describe functions for reading in the .dta datasets,
 writing the .Rda datasets, and loading them into memory.
 
-First, set the path to the datasets. The path to the .Rda file is shown
-below:
+First, set the path to the datasets. The read path to the .dta file is
+shown below:
 
 ``` r
 getFiles <- setFiles('~/AHRI_Data/2020')
-getFiles()$hiv_rda
-[1] "~/AHRI_Data/2020/ACDIS_HIV_All.Rda"
+getFiles()$hivfile
+[1] "~/AHRI_Data/2020/RD05-99 ACDIS HIV All.dta"
 ```
 
 The readHIVData function
@@ -31,8 +31,8 @@ The readHIVData function
 The `readHIVData` reads in the `RD05-99 ACDIS HIV All.dta` dataset, does
 some basic data processing, and harmonizes variable names for future
 merging. You need only to run the `readHIVData` function once, which
-will save an .Rda dataset to the same folder with your default .dta
-datasets.
+will write an .Rda dataset to the same folder with your standard
+production .dta datasets.
 
 ``` r
 readHIVData()
@@ -79,10 +79,17 @@ The write\_rda argument
 -----------------------
 
 Note that the default behavior of `readHIVData` is to write an .Rda
-dataset. This means that the default to drop TasP areas will be written
-to the .Rda dataset. This decision will persist through all `ahri`
-functions that call the .Rda dataset. If you don’t want `readHIVData` to
-write to file, then you can do:
+dataset. The write path the to the .Rda file is shown below.
+
+``` r
+getFiles()$hiv_rda
+[1] "~/AHRI_Data/2020/ACDIS_HIV_All.Rda"
+```
+
+Note that your decision to drop TasP areas will be written to the .Rda
+dataset. This decision will persist through all `ahri` functions that
+call the `r getFiles$hiv_rda` `dataset.  If you don't want`readHIVData\`
+to write to file, then you can do:
 
 ``` r
 readHIV <- readHIVData(dropTasP=TRUE, write_rda=FALSE)
