@@ -106,35 +106,31 @@ say we want to compare the difference in the total number of
 observations before and after dropping the TasP areas.
 
 ``` r
-# Write rda to file and global environment using default behavior
-dat_on_file = readHIVData(dropTasP=TRUE, write_rda=TRUE)
+# Drop TasP areas, write to file, the default.
+dat_drop_tasp = readHIVData(dropTasP=TRUE, write_rda=FALSE)
+n_drop_tasp = nrow(dat_drop_tasp)
+n_drop_tasp
+[1] 168196
 # Keep TasP areas, dont write to file
 dat_keep_tasp = readHIVData(dropTasP=FALSE, write_rda=FALSE)
 n_keep_tasp = nrow(dat_keep_tasp)
 n_keep_tasp
 [1] 184985
-# Drop TasP areas dont write to file
-dat_drop_tasp = readHIVData(dropTasP=TRUE, write_rda=FALSE)
-n_drop_tasp = nrow(dat_drop_tasp)
-n_drop_tasp
-[1] 168196
 # difference in obs
 n_keep_tasp - n_drop_tasp
 [1] 16789
+
+# What is the n obs for the HIV dataset on file?
+nrow(getHIV())
+[1] 168196
 ```
 
-Now the question is: what will be the total number of observations of
-`getHIV` be, will it include the TasP observations or not? (Hint: look
-at `dat_on_file` in the code above.)
-
-``` r
-identical(nrow(getHIV()), nrow(dat_on_file))
-[1] TRUE
-```
-
-The answer is that the `getHIV` observations will be the same as
-`dat_on_file` because `getHIV` calls the Rda dataset made by
-`readHIVData(dropTasP=TRUE, write_rda=TRUE)`.
+I first load the HIV dataset and exclude the TasP areas
+(`dat_drop_tasp`). I write to file because my default choice is to
+always exclude TasP areas from my analysis. Next, I load the HIV file
+again and include the TasP areas (`dat_keep_tasp`). This time I save it
+to the global environment (`write_rda=FALSE`) because because I don’t
+want to overwrite my default HIV dataset on file.
 
 The readEpisodes function
 =========================
