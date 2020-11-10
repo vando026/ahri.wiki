@@ -86,10 +86,10 @@ getFiles()$hiv_rda
 [1] "~/AHRI_Data/2020/ACDIS_HIV_All.Rda"
 ```
 
-Note that your decision to drop TasP areas will be written to the .Rda
-dataset. This decision will persist through all `ahri` functions that
-call the `r getFiles$hiv_rda` `dataset.  If you don't want`readHIVData\`
-to write to file, then you can do:
+Your decision to drop TasP areas will be written to the .Rda dataset.
+This decision will persist through all `ahri` functions that call the
+`getFiles$hiv_rda` dataset. If you don’t want `readHIVData` to write to
+file, then you can do:
 
 ``` r
 readHIV <- readHIVData(dropTasP=TRUE, write_rda=FALSE)
@@ -157,20 +157,19 @@ into memory.
 epidat <- getEpisodes()
 epidat
 # A tibble: 5,942,138 x 17
-   IIntID BSIntID Female   Age DoB        DoD         Year ExpDays ObservationStart ObservationEnd InMigration
-    <int>   <int>  <int> <dbl> <date>     <date>     <int>   <dbl> <date>           <date>           <dbl+lbl>
- 1     11    2830      0    54 1945-01-10 2004-12-12  2000       9 2000-01-01       2000-01-09               0
- 2     11    2830      0    55 1945-01-10 2004-12-12  2000      33 2000-01-10       2000-02-11               0
- 3     11    2830      0    55 1945-01-10 2004-12-12  2000     324 2000-02-12       2000-12-31               0
- 4     11    2830      0    55 1945-01-10 2004-12-12  2001       9 2001-01-01       2001-01-09               0
- 5     11    2830      0    56 1945-01-10 2004-12-12  2001     356 2001-01-10       2001-12-31               0
- 6     11    2830      0    56 1945-01-10 2004-12-12  2002       9 2002-01-01       2002-01-09               0
- 7     11    2830      0    57 1945-01-10 2004-12-12  2002     102 2002-01-10       2002-04-21               0
- 8     11    2830      0    57 1945-01-10 2004-12-12  2002      70 2002-04-22       2002-06-30               0
- 9     11    2830      0    57 1945-01-10 2004-12-12  2002     184 2002-07-01       2002-12-31               0
-10     11    2830      0    57 1945-01-10 2004-12-12  2003       9 2003-01-01       2003-01-09               0
-# ... with 5,942,128 more rows, and 6 more variables: OutMigration <dbl+lbl>, Resident <dbl+lbl>, AssetIndex <dbl>,
-#   OnART <dbl+lbl>, EarliestARTInitDate <date>, PIPSA <chr>
+   IIntID BSIntID Female   Age DoB        DoD         Year ExpDays ObservationStart ObservationEnd InMigration OutMigration Resident AssetIndex OnART
+    <int>   <int>  <int> <dbl> <date>     <date>     <int>   <dbl> <date>           <date>           <dbl+lbl>    <dbl+lbl> <dbl+lb>      <dbl> <dbl>
+ 1     11    2830      0    54 1945-01-10 2004-12-12  2000       9 2000-01-01       2000-01-09               0            0        1     NA        NA
+ 2     11    2830      0    55 1945-01-10 2004-12-12  2000      33 2000-01-10       2000-02-11               0            0        1     NA        NA
+ 3     11    2830      0    55 1945-01-10 2004-12-12  2000     324 2000-02-12       2000-12-31               0            0        1     NA        NA
+ 4     11    2830      0    55 1945-01-10 2004-12-12  2001       9 2001-01-01       2001-01-09               0            0        1     NA        NA
+ 5     11    2830      0    56 1945-01-10 2004-12-12  2001     356 2001-01-10       2001-12-31               0            0        1     NA        NA
+ 6     11    2830      0    56 1945-01-10 2004-12-12  2002       9 2002-01-01       2002-01-09               0            0        1     NA        NA
+ 7     11    2830      0    57 1945-01-10 2004-12-12  2002     102 2002-01-10       2002-04-21               0            0        1     NA        NA
+ 8     11    2830      0    57 1945-01-10 2004-12-12  2002      70 2002-04-22       2002-06-30               0            0        1     NA        NA
+ 9     11    2830      0    57 1945-01-10 2004-12-12  2002     184 2002-07-01       2002-12-31               0            0        1      0.154    NA
+10     11    2830      0    57 1945-01-10 2004-12-12  2003       9 2003-01-01       2003-01-09               0            0        1      0.154    NA
+# ... with 5,942,128 more rows, and 2 more variables: EarliestARTInitDate <date>, PIPSA <chr>
 ```
 
 The `SurveillanceEpisodes.dta` dataset is a bit overwhelming, so by
@@ -248,20 +247,19 @@ using the `getBSData` function.
 bs_dat <- getBSData()
 bs_dat
 # A tibble: 31,978 x 18
-   BSIntID BSStartDate BSStartType BSEndDate  BSEndType Isigodi LocalArea  Ward IsUrbanOrRural PIPSA NearestClinic
-     <int> <date>        <dbl+lbl> <date>     <dbl+lbl> <chr>   <chr>     <dbl> <chr>          <chr>     <dbl+lbl>
- 1      11 2000-01-01           22 2018-02-10        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 2      12 2000-01-01           22 9997-01-01       200 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 3      13 2000-01-01           22 2009-03-17        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 4      14 2000-01-01           22 9997-01-01       200 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 5      15 2000-01-01           22 2020-03-14        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 6      16 2000-01-01           22 2020-02-19        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3
- 7      17 2000-01-01           22 2019-10-22        10 Nkolok~ Zululiya~    14 Rural          Sout~             9
- 8      18 2000-01-01           22 2019-10-22        10 Nkolok~ Zululiya~    14 Rural          Sout~             9
- 9      19 2000-01-01           22 2020-03-13        10 KwaMsa~ Gugulethu     2 Peri-Urban     Sout~             3
-10      20 2000-01-01           22 2014-09-03        32 Machib~ Machibini    15 Rural          Sout~             4
-# ... with 31,968 more rows, and 7 more variables: KmToNearestClinic <dbl>, NearestSecondarySchool <dbl+lbl>,
-#   KmToNearestSecondarySchool <dbl>, NearestPrimarySchool <dbl+lbl>, KmToNearestPrimarySchool <dbl>,
+   BSIntID BSStartDate BSStartType BSEndDate  BSEndType Isigodi LocalArea  Ward IsUrbanOrRural PIPSA NearestClinic KmToNearestClin~ NearestSecondar~
+     <int> <date>        <dbl+lbl> <date>     <dbl+lbl> <chr>   <chr>     <dbl> <chr>          <chr>     <dbl+lbl>            <dbl>        <dbl+lbl>
+ 1      11 2000-01-01           22 2018-02-10        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            0.6                  9
+ 2      12 2000-01-01           22 9997-01-01       200 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            0.59                 9
+ 3      13 2000-01-01           22 2009-03-17        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            0.580                9
+ 4      14 2000-01-01           22 9997-01-01       200 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            0.570                9
+ 5      15 2000-01-01           22 2020-03-14        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            0.99                 9
+ 6      16 2000-01-01           22 2020-02-19        10 KwaMsa~ KwaMsane~     1 Urban          Sout~             3            2                    9
+ 7      17 2000-01-01           22 2019-10-22        10 Nkolok~ Zululiya~    14 Rural          Sout~             9            5.79                18
+ 8      18 2000-01-01           22 2019-10-22        10 Nkolok~ Zululiya~    14 Rural          Sout~             9            5.57                18
+ 9      19 2000-01-01           22 2020-03-13        10 KwaMsa~ Gugulethu     2 Peri-Urban     Sout~             3            1.53                 9
+10      20 2000-01-01           22 2014-09-03        32 Machib~ Machibini    15 Rural          Sout~             4            2.01                 8
+# ... with 31,968 more rows, and 5 more variables: KmToNearestSecondarySchool <dbl>, NearestPrimarySchool <dbl+lbl>, KmToNearestPrimarySchool <dbl>,
 #   KmToNearestLevel1Road <dbl>, KmToNearestLevel2Road <dbl>
 ```
 
