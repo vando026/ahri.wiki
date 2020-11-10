@@ -107,7 +107,7 @@ observations before and after dropping the TasP areas.
 
 ``` r
 # Drop TasP areas, write to file, the default.
-dat_drop_tasp = readHIVData(dropTasP=TRUE, write_rda=FALSE)
+dat_drop_tasp = readHIVData(dropTasP=TRUE, write_rda=TRUE)
 n_drop_tasp = nrow(dat_drop_tasp)
 n_drop_tasp
 [1] 168196
