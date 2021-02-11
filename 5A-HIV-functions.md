@@ -246,15 +246,11 @@ getIncData
     ## <bytecode: 0x7fc718a1a1a8>
     ## <environment: namespace:ahri>
 
-It also creates a `tscale` variable that will be used later in the
-calculation of the incidence using Poisson regression. In addition, you
-can pass a custom function to the `func` argument in case you want to do
-further data processing–for example, creating a function to restrict the
-data to only circumcised men. This is useful for applying a function to
-multiple dataset in the multiple imputation approach. On this point, we
-also pass the birthdate dataset as an argument to create an age variable
-for each episode, and therefore avoid having to generate the same
-birthdate data at each iteration (and therefore speed up calculations).
+It also creates a `tscale` variable that will be used in the HIV
+incidence calculations with Poisson regression. In addition, you can
+pass a custom function to the `func` argument to do further data
+processing. For example, you may want to write a function that restricts
+the data to only circumcised men.
 
 # Calculating HIV incidence
 
