@@ -15,9 +15,7 @@ corrupt or overwrite these .dta datasets along the way.
 `test_ahri_dta` works by testing that your .dta datasets give the
 expected results. For example, in the HIV surveillance dataset, it
 checks that the number of unique participants (`IIntID`) is equal to
-some value before and afer dropping TasP observations. It also tests the
-`.Rda` datasets that you have generated from the `.dta` datasets, so you
-need to generate these before running the tests.
+some value before and afer dropping TasP observations.
 
 ``` r
 test_ahri_dta(report='summary')
