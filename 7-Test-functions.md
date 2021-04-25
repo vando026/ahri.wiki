@@ -8,16 +8,16 @@ Test the data
 =============
 
 The `test_ahri_dta` function runs some basic tests on selected variables
-to make sure that the default .dta datasets correspond with the
-‘official’ .dta datasets from the AHRI repository, or that you did not
-corrupt or overwrite the .dta datasets along the way.
+to make sure that the default .dta datasets correspond with the standard
+production .dta datasets from the AHRI repository, or that you did not
+corrupt or overwrite these .dta datasets along the way.
 
 `test_ahri_dta` works by testing that your .dta datasets give the
 expected results. For example, in the HIV surveillance dataset, it
 checks that the number of unique participants (`IIntID`) is equal to
-some value before and afer dropping TasP observations. Please note that
-the functions can take up to three minutes on more to test the large
-datasets sizes.
+some value before and afer dropping TasP observations. It also tests the
+`.Rda` datasets that you have generated from the `.dta` datasets, so you
+need to generate these before running the tests.
 
 ``` r
 test_ahri_dta(report='summary')
@@ -43,5 +43,4 @@ see what the tests do at:
 
 ``` r
 system.file("tests/testthat", "test_ahri_dta_2019.R", package = "ahri")
-[1] "C:/Users/alain.vandormael/Seafile/Programs/R/ahri/inst/tests/testthat/test_ahri_dta_2019.R"
 ```
