@@ -1,18 +1,9 @@
--   [AHRI standard production
-    datasets](#ahri-standard-production-datasets)
-    -   [Folder structure](#folder-structure)
-    -   [Install the library](#install-the-library)
--   [Setting the file paths](#setting-the-file-paths)
-    -   [The setFiles function](#the-setfiles-function)
-    -   [Changing to different release
-        versions](#changing-to-different-release-versions)
-
-AHRI standard production datasets
-=================================
+# AHRI standard production datasets
 
 For the `ahri` library to work, you will need to request five standard
-production datasets from the AHRI Data Centre. For the 2020 release
-cycle, these standard production datasets are called:
+production datasets from the [AHRI Data
+Centre](https://www.ahri.org/research/#research-department). For the
+2020 release cycle, these standard production datasets are called:
 
 -   RD05-99 ACDIS HIV All.dta
 
@@ -24,8 +15,7 @@ cycle, these standard production datasets are called:
 
 -   RD01-03 ACDIS BoundedStructures.dta
 
-Folder structure
-----------------
+## Folder structure
 
 AHRI releases updates of the standard production .dta datasets annually,
 so it is important to agree on a common folder structure. A suggested
@@ -58,13 +48,11 @@ So folder 2020 holds the datasets from the 2020 release year. Please
 make sure you are putting the datasets in the proper release year
 folder.
 
-Install the library
--------------------
+## Install the library
 
 The `ahri` library is in development, and can be downloaded from GitHub:
-<a href="https://github.com/vando026/ahri" class="uri">https://github.com/vando026/ahri</a>.
-First install the `remotes` package and then run the following in the R
-console.
+<https://github.com/vando026/ahri>. First install the `remotes` package
+and then run the following in the R console.
 
 ``` r
 remotes::install_github('vando026/ahri')
@@ -79,11 +67,9 @@ library(ahri)
 Note: when you use this method to update to the latest release, you may
 have to restart R.
 
-Setting the file paths
-======================
+# Setting the file paths
 
-The setFiles function
----------------------
+## The setFiles function
 
 The first thing to do is set the file paths to the AHRI datasets. We use
 the `setFiles` function for this and assign it to the name `getFiles`.
@@ -118,8 +104,7 @@ If you ommit the folder argument then `setFiles()` will bring up a
 graphical dialogue box where you can point and click your way to the
 appropriate data folder.
 
-Changing to different release versions
---------------------------------------
+## Changing to different release versions
 
 Since the standard production .dta names should be consistent, the only
 parameter that needs to be changed is the folder path. Thus, to call in
@@ -144,4 +129,4 @@ getFiles <- setFiles(
   epifile="SurveillanceEpisodesExtended.dta")
 ```
 
-(This document was compiled with `ahri` version 1.2.0 )
+(This document was compiled with `ahri` version 1.2.9 )
