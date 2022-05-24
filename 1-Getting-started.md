@@ -1,3 +1,12 @@
+-   [AHRI standard production
+    datasets](#ahri-standard-production-datasets)
+    -   [Folder structure](#folder-structure)
+    -   [Install the library](#install-the-library)
+-   [Setting the file paths](#setting-the-file-paths)
+    -   [The setFiles function](#the-setfiles-function)
+    -   [Changing to different release
+        versions](#changing-to-different-release-versions)
+
 # AHRI standard production datasets
 
 For the `ahri` library to work, you will need to request five standard
@@ -119,8 +128,11 @@ you to do `getFiles`. It makes sense to have to manually do `getFiles`
 each time, since there is no way to guess which data folder you want for
 a given project.
 
-`setFiles` also has capabilities for changing the file names, but choose
-to do this only if you know what you are doing.
+The default filenames in `setFiles` are set to the .dta names of the
+2020 datasets. You can use the relevant arguments to import files with
+different names—however, importing datasets that are different from the
+standard datasets listed above may cause some of the `ahri` functions to
+fail.
 
 ``` r
 getFiles <- setFiles(
@@ -129,4 +141,4 @@ getFiles <- setFiles(
   epifile="SurveillanceEpisodesExtended.dta")
 ```
 
-(This document was compiled with `ahri` version 1.2.9 )
+(This document was compiled with `ahri` version 1.4.0 )
