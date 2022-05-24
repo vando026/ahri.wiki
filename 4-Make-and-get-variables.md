@@ -1,15 +1,14 @@
--   [Making variables](#making-variables)
-    -   [The makeAgeVars function](#the-makeagevars-function)
-    -   [The makePropRes function](#the-makepropres-function)
--   [Getting variables](#getting-variables)
-    -   [The getBSMax function](#the-getbsmax-function)
-    -   [Antiretroviral (ART) functions](#antiretroviral-art-functions)
-    -   [Circumcision functions](#circumcision-functions)
+-   [The makeAgeVars function](#the-makeagevars-function)
+-   [The makePropRes function](#the-makepropres-function)
+-   [The getBSMax function](#the-getbsmax-function)
+-   [The getARTDates and getEverART
+    functions](#the-getartdates-and-geteverart-functions)
+-   [The getCircumcisionData and addCircumVar
+    functions](#the-getcircumcisiondata-and-addcircumvar-functions)
 
-In this document I discuss a range of functions for making new variables
-or getting variables from existing datasets.
-
-# Making variables
+In this document I discuss some functions for making new variables or
+getting variables from existing datasets. (Update 2022: These functions
+have not been tested with AHRI data \> 2020.)
 
 ## The makeAgeVars function
 
@@ -108,11 +107,6 @@ dat2
 # … with 766,469 more rows
 ```
 
-# Getting variables
-
-We have aleady seen an example of this type of function with
-`getBirthDate`; there are several others.
-
 ## The getBSMax function
 
 This function gets the most time a participant spent in a bounded
@@ -141,7 +135,7 @@ bmax
 # … with 1,471,851 more rows
 ```
 
-## Antiretroviral (ART) functions
+## The getARTDates and getEverART functions
 
 The `getARTDates` function extracts the dates of ART initiation from the
 `getEpisodes` dataset.
@@ -186,7 +180,7 @@ getEverART(dat=getEpisodes())
 #   EverART <int>
 ```
 
-## Circumcision functions
+## The getCircumcisionData and addCircumVar functions
 
 There are two basic functions for working with the male circumcision
 data: `getCircumcisionData` and `addCircumVar`.
