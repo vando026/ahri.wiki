@@ -228,17 +228,17 @@ and women (`RD03-99 ACDIS WGH ALL.dta`). We use the `readWGH` and
 care of the file paths for you.
 
 ``` r
-getFiles()$mgh_rda # not needed if getFiles is set
+getFiles()$mghfile # not needed if getFiles is set
 ```
 
-    ## [1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_MGH_ALL.Rda"
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD04-99 ACDIS MGH ALL.dta"
 
 ``` r
 mgh <- readMGH()
-getFiles()$wgh_rda # not needed if getFiles is set
+getFiles()$wghfile # not needed if getFiles is set
 ```
 
-    ## [1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_WGH_ALL.Rda"
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD03-99 ACDIS WGH ALL.dta"
 
 ``` r
 wgh <- readWGH()
