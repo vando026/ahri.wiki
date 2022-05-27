@@ -4,7 +4,8 @@
     -   [The write\_rda argument](#the-write_rda-argument)
     -   [An example](#an-example)
 -   [The readEpisodes function](#the-readepisodes-function)
--   [The readHealthData function](#the-readhealthdata-function)
+-   [The readWGH and readMGH
+    functions](#the-readwgh-and-readmgh-functions)
 -   [The getBSData function](#the-getbsdata-function)
 -   [Package philosophy](#package-philosophy)
     -   [Version control](#version-control)
@@ -39,22 +40,23 @@ the data quickly and repeatedly.
 ``` r
 hiv <- getHIV()
 hiv
-# A tibble: 168,196 × 10
-   IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA          HIVNegative
-    <int>   <int> <date>         <dbl>  <int> <dbl> <chr>          <date>     
- 1     16    2830 2009-06-02         0      1    56 Southern PIPSA 2009-06-02 
- 2     16    2830 2011-05-23         0      1    58 Southern PIPSA 2011-05-23 
- 3     17    9274 2004-02-09         0      1    35 Southern PIPSA 2004-02-09 
- 4     17    9274 2005-06-02         0      1    36 Southern PIPSA 2005-06-02 
- 5     17    9274 2006-06-01         0      1    37 Southern PIPSA 2006-06-01 
- 6     17    9274 2010-08-19         0      1    42 Southern PIPSA 2010-08-19 
- 7     17    9274 2011-08-06         0      1    43 Southern PIPSA 2011-08-06 
- 8     17   18272 2017-10-17         1      1    49 Southern PIPSA NA         
- 9     17   18272 2018-10-03         1      1    50 Southern PIPSA NA         
-10     19    7923 2009-08-04         0      1    69 Southern PIPSA 2009-08-04 
-# … with 168,186 more rows, and 2 more variables: HIVPositive <date>,
-#   Year <int>
 ```
+
+    ## # A tibble: 168,196 × 10
+    ##    IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA          HIVNegative
+    ##     <int>   <int> <date>         <dbl>  <int> <dbl> <chr>          <date>     
+    ##  1     16    2830 2009-06-02         0      1    56 Southern PIPSA 2009-06-02 
+    ##  2     16    2830 2011-05-23         0      1    58 Southern PIPSA 2011-05-23 
+    ##  3     17    9274 2004-02-09         0      1    35 Southern PIPSA 2004-02-09 
+    ##  4     17    9274 2005-06-02         0      1    36 Southern PIPSA 2005-06-02 
+    ##  5     17    9274 2006-06-01         0      1    37 Southern PIPSA 2006-06-01 
+    ##  6     17    9274 2010-08-19         0      1    42 Southern PIPSA 2010-08-19 
+    ##  7     17    9274 2011-08-06         0      1    43 Southern PIPSA 2011-08-06 
+    ##  8     17   18272 2017-10-17         1      1    49 Southern PIPSA NA         
+    ##  9     17   18272 2018-10-03         1      1    50 Southern PIPSA NA         
+    ## 10     19    7923 2009-08-04         0      1    69 Southern PIPSA 2009-08-04 
+    ## # … with 168,186 more rows, and 2 more variables: HIVPositive <date>,
+    ## #   Year <int>
 
 ## The dropTasP argument
 
@@ -77,8 +79,9 @@ dataset. The write path the to the .Rda file is shown below.
 
 ``` r
 getFiles()$hiv_rda
-[1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_HIV_All.Rda"
 ```
+
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_HIV_All.Rda"
 
 Your decision to drop TasP areas will be written to the .Rda dataset.
 This decision will persist through all `ahri` functions that call the
@@ -103,20 +106,32 @@ observations before and after dropping the TasP areas.
 dat_drop_tasp = readHIVData(dropTasP=TRUE, write_rda=TRUE)
 n_drop_tasp = nrow(dat_drop_tasp)
 n_drop_tasp
-[1] 168196
+```
+
+    ## [1] 168196
+
+``` r
 # Keep TasP areas, dont write to file
 dat_keep_tasp = readHIVData(dropTasP=FALSE, write_rda=FALSE)
 n_keep_tasp = nrow(dat_keep_tasp)
 n_keep_tasp
-[1] 184985
+```
+
+    ## [1] 184985
+
+``` r
 # difference in obs
 n_keep_tasp - n_drop_tasp
-[1] 16789
+```
 
+    ## [1] 16789
+
+``` r
 # What is the n obs for the HIV dataset on file?
 nrow(getHIV())
-[1] 168196
 ```
+
+    ## [1] 168196
 
 I first load the HIV dataset and exclude the TasP areas
 (`dat_drop_tasp`). I write to file because my default choice is to
@@ -144,24 +159,25 @@ into memory.
 ``` r
 epidat <- getEpisodes()
 epidat
-# A tibble: 5,942,138 × 17
-   IIntID BSIntID Female   Age DoB        DoD         Year ExpDays
-    <int>   <int>  <int> <dbl> <date>     <date>     <int>   <dbl>
- 1     11    2830      0    54 1945-01-10 2004-12-12  2000       9
- 2     11    2830      0    55 1945-01-10 2004-12-12  2000      33
- 3     11    2830      0    55 1945-01-10 2004-12-12  2000     324
- 4     11    2830      0    55 1945-01-10 2004-12-12  2001       9
- 5     11    2830      0    56 1945-01-10 2004-12-12  2001     356
- 6     11    2830      0    56 1945-01-10 2004-12-12  2002       9
- 7     11    2830      0    57 1945-01-10 2004-12-12  2002     102
- 8     11    2830      0    57 1945-01-10 2004-12-12  2002      70
- 9     11    2830      0    57 1945-01-10 2004-12-12  2002     184
-10     11    2830      0    57 1945-01-10 2004-12-12  2003       9
-# … with 5,942,128 more rows, and 9 more variables: ObservationStart <date>,
-#   ObservationEnd <date>, InMigration <dbl+lbl>, OutMigration <dbl+lbl>,
-#   Resident <dbl+lbl>, AssetIndex <dbl>, OnART <dbl+lbl>,
-#   EarliestARTInitDate <date>, PIPSA <chr>
 ```
+
+    ## # A tibble: 5,942,138 × 17
+    ##    IIntID BSIntID Female   Age DoB        DoD         Year ExpDays
+    ##     <int>   <int>  <int> <dbl> <date>     <date>     <int>   <dbl>
+    ##  1     11    2830      0    54 1945-01-10 2004-12-12  2000       9
+    ##  2     11    2830      0    55 1945-01-10 2004-12-12  2000      33
+    ##  3     11    2830      0    55 1945-01-10 2004-12-12  2000     324
+    ##  4     11    2830      0    55 1945-01-10 2004-12-12  2001       9
+    ##  5     11    2830      0    56 1945-01-10 2004-12-12  2001     356
+    ##  6     11    2830      0    56 1945-01-10 2004-12-12  2002       9
+    ##  7     11    2830      0    57 1945-01-10 2004-12-12  2002     102
+    ##  8     11    2830      0    57 1945-01-10 2004-12-12  2002      70
+    ##  9     11    2830      0    57 1945-01-10 2004-12-12  2002     184
+    ## 10     11    2830      0    57 1945-01-10 2004-12-12  2003       9
+    ## # … with 5,942,128 more rows, and 9 more variables: ObservationStart <date>,
+    ## #   ObservationEnd <date>, InMigration <dbl+lbl>, OutMigration <dbl+lbl>,
+    ## #   Resident <dbl+lbl>, AssetIndex <dbl>, OnART <dbl+lbl>,
+    ## #   EarliestARTInitDate <date>, PIPSA <chr>
 
 The `SurveillanceEpisodes.dta` dataset is a bit overwhelming, so by
 default the `readEpisodes` keeps only variables related to migration
@@ -186,8 +202,9 @@ The file path of the .Rda file is:
 
 ``` r
 getFiles()$epi_rda
-[1] "/home/alain/Seafile/AHRI_Data/2020/SurveillanceEpisodes.Rda"
 ```
+
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/SurveillanceEpisodes.Rda"
 
 If you do not want `readEpisodes` to write to file, then do:
 
@@ -202,25 +219,32 @@ observations from the TasP areas.
 readEpisodes(dropTasP=TRUE, write_rda=TRUE)
 ```
 
-# The readHealthData function
+# The readWGH and readMGH functions
 
-AHRI has seperate health datasets for men and women. We can use the
-`readHealthData` function to read in these datasets. Lets read in the
-men and then the women. Again, the default
-`RD03-99 ACDIS WGH/MGH ALL.dta` dataset is read and the corresponding
-.Rda file is saved. Set `Female=1` to read in the women’s version
-otherwise `Female=0` for the men’s version.
+AHRI has seperate health datasets for men (`RD03-99 ACDIS MGH ALL.dta`)
+and women (`RD03-99 ACDIS WGH ALL.dta`). We use the `readWGH` and
+`readMGH` functions to read in the .dta datasets and the corresponding
+.Rda file is saved. If you have set `getFiles`, then the functions take
+care of the file paths for you.
 
 ``` r
-mgh <- readHealthData(Female=0)
-getFiles()$mgh_rda
-[1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_MGH_ALL.Rda"
-wgh <- readHealthData(Female=1)
-getFiles()$wgh_rda
-[1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_WGH_ALL.Rda"
+getFiles()$mgh_rda # not needed if getFiles is set
 ```
 
-We can load the men or women’s .Rda dataset into memory quickly using:
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_MGH_ALL.Rda"
+
+``` r
+mgh <- readMGH()
+getFiles()$wgh_rda # not needed if getFiles is set
+```
+
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/ACDIS_WGH_ALL.Rda"
+
+``` r
+wgh <- readWGH()
+```
+
+We can then load the MGW or WGH .Rda datasets into memory using:
 
 ``` r
 mgh_dat <- getMGH()
@@ -230,31 +254,39 @@ wgh_dat <- getWGH()
 # The getBSData function
 
 We can read and load the `RD01-03 ACDIS BoundedStructures.dta` dataset
-using the `getBSData` function.
+using the `getBSData` function. If you have set `getFiles`, the file
+path is taken care of.
+
+``` r
+getFiles()$bsifile # not needed if getFiles is set
+```
+
+    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD01-03 ACDIS BoundedStructures.dta"
 
 ``` r
 bs_dat <- getBSData()
 bs_dat
-# A tibble: 31,978 × 18
-   BSIntID BSStartDate BSStartType BSEndDate  BSEndType Isigodi      LocalArea
-     <int> <date>        <dbl+lbl> <date>     <dbl+lbl> <chr>        <chr>    
- 1      11 2000-01-01           22 2018-02-10        10 KwaMsane (T… KwaMsane…
- 2      12 2000-01-01           22 9997-01-01       200 KwaMsane (T… KwaMsane…
- 3      13 2000-01-01           22 2009-03-17        10 KwaMsane (T… KwaMsane…
- 4      14 2000-01-01           22 9997-01-01       200 KwaMsane (T… KwaMsane…
- 5      15 2000-01-01           22 2020-03-14        10 KwaMsane (T… KwaMsane…
- 6      16 2000-01-01           22 2020-02-19        10 KwaMsane (T… KwaMsane…
- 7      17 2000-01-01           22 2019-10-22        10 Nkolokotho   Zululiya…
- 8      18 2000-01-01           22 2019-10-22        10 Nkolokotho   Zululiya…
- 9      19 2000-01-01           22 2020-03-13        10 KwaMsane (I… Gugulethu
-10      20 2000-01-01           22 2014-09-03        32 Machibini    Machibini
-# … with 31,968 more rows, and 11 more variables: Ward <dbl>,
-#   IsUrbanOrRural <chr>, PIPSA <chr>, NearestClinic <dbl+lbl>,
-#   KmToNearestClinic <dbl>, NearestSecondarySchool <dbl+lbl>,
-#   KmToNearestSecondarySchool <dbl>, NearestPrimarySchool <dbl+lbl>,
-#   KmToNearestPrimarySchool <dbl>, KmToNearestLevel1Road <dbl>,
-#   KmToNearestLevel2Road <dbl>
 ```
+
+    ## # A tibble: 31,978 × 18
+    ##    BSIntID BSStartDate   BSStartType BSEndDate     BSEndType Isigodi LocalArea
+    ##      <int> <date>          <dbl+lbl> <date>        <dbl+lbl> <chr>   <chr>    
+    ##  1      11 2000-01-01  22 [DS Start] 2018-02-10  10 [Visit]  KwaMsa… KwaMsane…
+    ##  2      12 2000-01-01  22 [DS Start] 9997-01-01 200 [_Not_Y… KwaMsa… KwaMsane…
+    ##  3      13 2000-01-01  22 [DS Start] 2009-03-17  10 [Visit]  KwaMsa… KwaMsane…
+    ##  4      14 2000-01-01  22 [DS Start] 9997-01-01 200 [_Not_Y… KwaMsa… KwaMsane…
+    ##  5      15 2000-01-01  22 [DS Start] 2020-03-14  10 [Visit]  KwaMsa… KwaMsane…
+    ##  6      16 2000-01-01  22 [DS Start] 2020-02-19  10 [Visit]  KwaMsa… KwaMsane…
+    ##  7      17 2000-01-01  22 [DS Start] 2019-10-22  10 [Visit]  Nkolok… Zululiya…
+    ##  8      18 2000-01-01  22 [DS Start] 2019-10-22  10 [Visit]  Nkolok… Zululiya…
+    ##  9      19 2000-01-01  22 [DS Start] 2020-03-13  10 [Visit]  KwaMsa… Gugulethu
+    ## 10      20 2000-01-01  22 [DS Start] 2014-09-03  32 [Destru… Machib… Machibini
+    ## # … with 31,968 more rows, and 11 more variables: Ward <dbl>,
+    ## #   IsUrbanOrRural <chr>, PIPSA <chr>, NearestClinic <dbl+lbl>,
+    ## #   KmToNearestClinic <dbl>, NearestSecondarySchool <dbl+lbl>,
+    ## #   KmToNearestSecondarySchool <dbl>, NearestPrimarySchool <dbl+lbl>,
+    ## #   KmToNearestPrimarySchool <dbl>, KmToNearestLevel1Road <dbl>,
+    ## #   KmToNearestLevel2Road <dbl>
 
 # Package philosophy
 
