@@ -152,11 +152,11 @@ getFiles <- setFiles(
 If you would like to play with the `ahri` library but don’t have the
 standard .dta datasets yet, you can read in the artifical sample
 datasets that are used to test some of the functions (See [this wiki
-page](https://github.com/vando026/ahri/wiki/7-Test-functions)). These
+page](https://github.com/vando026/ahri/wiki/7-Test-functios)). These
 datasets can be found by typing
 
 ``` r
-system.file("tests/testthat", "test_ahri_dta_2020.R", package = "ahri")
+system.file("exdata", package = "ahri")
 ```
 
 We can then use `getFiles` to set the file path and file names to these
@@ -164,7 +164,7 @@ datasets, which have different file names to the standard datasets.
 
 ``` r
 getFiles <- setFiles(
-    system.file("data", package = "ahri"),
+    system.file("exdata", package = "ahri"),
     hivfile = "RD05-99_ACDIS_HIV_Sample.dta",
     bsifile = "RD01-03_ACDIS_BS_Sample.dta",
     epifile = "SurveillanceEpisodes_Sample.dta",
@@ -176,18 +176,18 @@ hiv
 ```
 
     ## # A tibble: 10 × 10
-    ##    IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA          HIVNegative
-    ##     <int>   <int> <date>         <dbl>  <int> <dbl> <chr>          <date>     
-    ##  1    740    9305 2007-05-20         0      1    72 Southern PIPSA 2007-05-20 
-    ##  2    740    9305 2017-10-01         0      1    82 Southern PIPSA 2017-10-01 
-    ##  3    795   17843 2015-11-16         1      1    31 Southern PIPSA NA         
-    ##  4    795   17843 2017-09-16         1      1    33 Southern PIPSA NA         
-    ##  5    800   17843 2016-11-16         0      1    23 Southern PIPSA 2016-11-16 
-    ##  6   1356    6496 2005-05-11         0      0    21 Southern PIPSA 2005-05-11 
-    ##  7   1356      NA 2011-05-04         1      0    27 <NA>           NA         
-    ##  8   1436   15588 2013-06-01         0      0    15 Southern PIPSA 2013-06-01 
-    ##  9   1436   15588 2016-06-22         0      0    18 Southern PIPSA 2016-06-22 
-    ## 10   1436   15588 2018-09-19         0      0    21 Southern PIPSA 2018-09-19 
-    ## # … with 2 more variables: HIVPositive <date>, Year <int>
+    ##    IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA     Year HIVNegative
+    ##     <int>   <int> <date>         <dbl>  <int> <dbl> <chr>    <int> <date>     
+    ##  1    740    9305 2007-05-20         0      1    72 Souther…  2007 2007-05-20 
+    ##  2    740    9305 2017-10-01         0      1    82 Souther…  2017 2017-10-01 
+    ##  3    795   17843 2015-11-16         1      1    31 Souther…  2015 NA         
+    ##  4    795   17843 2017-09-16         1      1    33 Souther…  2017 NA         
+    ##  5    800   17843 2016-11-16         0      1    23 Souther…  2016 2016-11-16 
+    ##  6   1356    6496 2005-05-11         0      0    21 Souther…  2005 2005-05-11 
+    ##  7   1356      NA 2011-05-04         1      0    27 <NA>      2011 NA         
+    ##  8   1436   15588 2013-06-01         0      0    15 Souther…  2013 2013-06-01 
+    ##  9   1436   15588 2016-06-22         0      0    18 Souther…  2016 2016-06-22 
+    ## 10   1436   15588 2018-09-19         0      0    21 Souther…  2018 2018-09-19 
+    ## # … with 1 more variable: HIVPositive <date>
 
 (This document was compiled with `ahri` version 1.4.2 )

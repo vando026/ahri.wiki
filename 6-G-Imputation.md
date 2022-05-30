@@ -41,12 +41,9 @@ Additional information can be found on their website:
 which includes the `unireg` program executable to run the
 G-transformation model, along with the documentation.
 
-The `unireg` executable ships with the `ahri` package and can be found
-on your system using:
-
-``` r
-system.file("unireg", "unireg.exe", package = "ahri")
-```
+The `unireg` executable no longer  ships with the `ahri` package. You will need to
+download the program for either Windows or Linux and put it in a place you can
+reference it. 
 
 We start by loading the required packages. An example dataset called
 `gdat` is available for this demonstration, which we also load.
@@ -97,7 +94,7 @@ write.table(gdat, file=file.path(home, "intcens/input_data.txt"),
   row.names=FALSE, quote=FALSE)
 ```
 
-The code below shows how to run the G-imputation model. The `InFile`
+The code below shows how to run the G-imputation model. The `xpath` is the file path to the `unireg` program from the website (the link provided above). The `InFile`
 argument is the path to the .txt file that we just wrote. The `OutFile`
 is a path to where the results will be written. The `Model` argument
 takes the `Time` and `sero_event` variables and covariates. We also
@@ -105,7 +102,8 @@ specify the `IIntID` variable for the ID. We run the G-transformation
 model like this:
 
 ``` r
-uniReg(
+xpath <- "/home/alain/Seafile/ahri_project/unireg"
+uniReg(xpath = xpath,
   InFile = file.path(home, "intcens/input_data.txt"),
   OutFile = file.path(home, "intcens/res_dat.txt"),
   Model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
