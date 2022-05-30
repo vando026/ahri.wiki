@@ -102,7 +102,8 @@ specify the `IIntID` variable for the ID. We run the G-transformation
 model like this:
 
 ``` r
-xpath <- "/home/alain/Seafile/ahri_project/unireg"
+# File path to the linux version of the unireg program
+xpath <- file.path(home, "unireg")
 uniReg(xpath = xpath,
   InFile = file.path(home, "intcens/input_data.txt"),
   OutFile = file.path(home, "intcens/res_dat.txt"),
