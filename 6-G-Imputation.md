@@ -31,9 +31,8 @@ paricipant’s covariate values.
 
 The R library that implements the G-transformation model can be
 downloaded from this
-[website](http://dlin.web.unc.edu/software/intcens/).  
-Download the `IntCens_0.2.tar.gz` file and then install it in `R` as
-follows:
+[website](http://dlin.web.unc.edu/software/intcens/). Download the
+`IntCens_0.2.tar.gz` file and then install it in `R` as follows:
 
 ``` r
 # download the tar.gz file to your downloads folder. Replace with your path.
@@ -45,10 +44,9 @@ install.packages("/home/alain/Downloads/IntCens_0.2.tar.gz",
 
 The `ahri` library provides an example dataset called `gdat`, which I
 load for this tutorial. The `gdat` dataset shows the test times and
-covariate values for the participants. In this example, we will use the
-following time-varying covariates: mean centered age (`Age0`),
-mean-centered age-squared (`Age2`), and an ever circumcised variable
-(`EverCircum`).
+covariate values for the participants. We will use the time-varying
+covariates: mean centered age (`Age0`), mean-centered age-squared
+(`Age2`), and an ever circumcised variable (`EverCircum`).
 
 ``` r
 library(ahri)
@@ -77,13 +75,9 @@ gdat
 
 We will pass the `gdat` dataset to the G-imputation model, which will
 estimate the effects of the covariates on the interval censored
-infection times. The `ahri` library provides a convenient wrapper around
-the `unireg` executable, so that you can call it from the R console. The
-wrapper is called `uniReg` and includes various argument options.
-
-The `unireg` takes a .txt file as input, so we must convert `gdat` to
-this format first. I write it to a folder on my home path (or whether
-you want to write it to).
+infection times. The `unireg` takes a .txt file as input, so we must
+convert `gdat` to this format first. I write it to a folder on my home
+path (or whether you want to write it to).
 
 ``` r
 home <- file.path('/home/alain/Seafile/AHRI_Data')
@@ -91,7 +85,7 @@ write.table(gdat, file=file.path(home, "intcens/input_data.txt"),
   row.names=FALSE, quote=FALSE)
 ```
 
-The code below shows how to run the G-imputation model. The `input`
+The code below shows how to use the `unireg` function. The `input`
 argument is the path to the .txt file that we just wrote. The `output`
 argument is a path to where the results will be written. The `model`
 argument takes the `Time` and `sero_event` variables and covariates. We
@@ -107,9 +101,9 @@ unireg(input = file.path(home, "intcens/input_data.txt"),
 ```
 
     ## 
-    ## Mon May 30 18:22:19 2022
+    ## Mon May 30 21:53:59 2022
     ## Done running unireg.
-    ## Total Elapsed Time: 2.65800000000127 seconds
+    ## Total Elapsed Time: 2.66500000000087 seconds
     ## Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat.txt
     ## NULL
 
@@ -197,11 +191,11 @@ gdates[1:5, 1:10]
 ```
 
     ##   IIntID start_date obs_start late_neg early_pos   g1   g2   g3   g4   g5
-    ## 1    456      13067     13067     2165      3063 2474 2475 3004 2999 2640
-    ## 2   1267      16641     16641        0       347  324  335  335  325  335
-    ## 3   1290      17110     17110        0       530  513  472  324  457  447
-    ## 4   1356      12914     12914        0      2183  797 1090 1452  333 1803
-    ## 5   1432      13312     13312        0      2725 1421 2475 2391 1947 1953
+    ## 1    456      13067     13067     2165      3063 2640 2871 2871 2642 3004
+    ## 2   1267      16641     16641        0       347  334  325  326  332  328
+    ## 3   1290      17110     17110        0       530  333  440  326  513  333
+    ## 4   1356      12914     12914        0      2183 1191  797 1804 1805 1439
+    ## 5   1432      13312     13312        0      2725 2067 1439 1262  709 2325
 
 Note that the *i* th column of infection times are prefixed by the
 letter `g` and represents the number of days since the `start_date`.
@@ -258,16 +252,16 @@ gdat_ex[gdat_ex$sero_event==1, ]
     ## # A tibble: 93 × 7
     ##    IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
     ##     <dbl>  <int> <date>     <date>     <date>          <dbl> <date>    
-    ##  1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2012-07-20
-    ##  2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-13
-    ##  3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2018-04-02
-    ##  4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2007-07-17
-    ##  5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2010-05-04
-    ##  6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-07-24
-    ##  7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2011-12-23
-    ##  8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2006-10-23
-    ##  9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2009-10-30
-    ## 10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2013-01-10
+    ##  1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2013-01-02
+    ##  2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-23
+    ##  3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-10-04
+    ##  4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2008-08-14
+    ##  5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2012-02-09
+    ##  6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-04-13
+    ##  7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2013-01-01
+    ##  8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2006-10-14
+    ##  9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2010-06-14
+    ## 10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2012-05-24
     ## # … with 83 more rows
 
 For all imputed datasets, we then right censor at the imputed infection
@@ -291,20 +285,20 @@ MIaggregate(inc)
 ```
 
     ##    Year sero_event    pyears
-    ## 1  2005       0.54 174.01095
-    ## 2  2006       5.72 381.17070
-    ## 3  2007       9.22 447.86732
-    ## 4  2008       7.80 481.98445
-    ## 5  2009       9.00 458.69328
-    ## 6  2010       7.66 442.73144
-    ## 7  2011       6.88 426.20731
-    ## 8  2012       8.92 382.93624
-    ## 9  2013      12.00 368.64794
-    ## 10 2014       8.42 358.28813
-    ## 11 2015       4.90 352.24471
-    ## 12 2016       4.90 287.91650
-    ## 13 2017       4.76 210.11400
-    ## 14 2018       2.28  92.03504
+    ## 1  2005       0.42 174.00778
+    ## 2  2006       5.50 381.21068
+    ## 3  2007       8.64 448.42092
+    ## 4  2008       8.46 482.85355
+    ## 5  2009       8.60 459.09821
+    ## 6  2010       8.32 443.25164
+    ## 7  2011       6.72 426.19789
+    ## 8  2012       9.42 382.78166
+    ## 9  2013      12.38 368.07606
+    ## 10 2014       8.28 357.88654
+    ## 11 2015       4.66 351.77457
+    ## 12 2016       5.46 287.16928
+    ## 13 2017       4.42 209.56561
+    ## 14 2018       1.72  91.95767
 
 ## Standard errors using Rubin’s rules
 
@@ -336,20 +330,20 @@ mres
     ##       with(mdat, glm(as.formula(sformula), family = poisson))
     ##       MIcombine.default(mods)
     ##             results          se
-    ## Year2005 -12.533577 353.6920765
-    ## Year2006  -4.257674   0.5752864
-    ## Year2007  -3.910214   0.4163858
-    ## Year2008  -4.174595   0.4996492
-    ## Year2009  -3.985319   0.4969338
-    ## Year2010  -4.102799   0.5002132
-    ## Year2011  -4.207079   0.5973840
-    ## Year2012  -3.800642   0.4640438
-    ## Year2013  -3.449120   0.3739352
-    ## Year2014  -3.804682   0.5061096
-    ## Year2015  -4.340163   0.6146205
-    ## Year2016  -4.151657   0.6558662
-    ## Year2017  -4.175013 131.0197005
-    ## Year2018  -4.611381 104.2740403
+    ## Year2005 -13.853096 372.6965830
+    ## Year2006  -4.275611   0.5228147
+    ## Year2007  -3.982079   0.4461621
+    ## Year2008  -4.085303   0.4696551
+    ## Year2009  -4.026208   0.4889668
+    ## Year2010  -4.016764   0.4754202
+    ## Year2011  -4.247601   0.6706732
+    ## Year2012  -3.754147   0.4809113
+    ## Year2013  -3.417514   0.3722887
+    ## Year2014  -3.829900   0.5307273
+    ## Year2015  -4.429559   0.7251568
+    ## Year2016  -4.016731   0.5738842
+    ## Year2017  -3.956611   0.7088143
+    ## Year2018  -5.706498 229.8906975
 
 The results show the estimates and standard errors in the untransformed
 scale. To transform to a rate per 100 person-years, we have to make a
@@ -383,21 +377,21 @@ which we can pass to `MIpredict`.
 MIpredict(mods, newdata=pdat)
 ```
 
-    ##               fit      se.fit           lci         uci
-    ## 2005 0.0003603601   0.1274565   -0.24944981   0.2501705
-    ## 2006 1.4155183351   0.8143284   -0.18053598   3.0115726
-    ## 2007 2.0036208396   0.8342793    0.36846349   3.6387782
-    ## 2008 1.5381425945   0.7685318    0.03184801   3.0444372
-    ## 2009 1.8586514920   0.9236268    0.04837618   3.6689268
-    ## 2010 1.6526358247   0.8266702    0.03239206   3.2728796
-    ## 2011 1.4889796558   0.8894926   -0.25439387   3.2323532
-    ## 2012 2.2356418517   1.0374358    0.20230499   4.2689787
-    ## 2013 3.1773587228   1.1881264    0.84867385   5.5060436
-    ## 2014 2.2266279019   1.1269177    0.01790986   4.4353459
-    ## 2015 1.3034401167   0.8011210   -0.26672822   2.8736085
-    ## 2016 1.5738317771   1.0322231   -0.44928823   3.5969518
-    ## 2017 1.5374987543 201.4426263 -393.28279382 396.3577913
-    ## 2018 0.9938082540 103.6284019 -202.11412730 204.1017438
+    ##               fit      se.fit           lci          uci
+    ## 2005 9.631124e-05  0.03589487   -0.07025634   0.07044896
+    ## 2006 1.390355e+00  0.72689785   -0.03433900   2.81504820
+    ## 2007 1.864683e+00  0.83195092    0.23408939   3.49527706
+    ## 2008 1.681804e+00  0.78986800    0.13369146   3.22991712
+    ## 2009 1.784185e+00  0.87240744    0.07429832   3.49407264
+    ## 2010 1.801115e+00  0.85628632    0.12282426   3.47940497
+    ## 2011 1.429849e+00  0.95896139   -0.44968083   3.30937874
+    ## 2012 2.342043e+00  1.12631502    0.13450610   4.54957986
+    ## 2013 3.279387e+00  1.22087888    0.88650852   5.67226579
+    ## 2014 2.171178e+00  1.15230323   -0.08729513   4.42965055
+    ## 2015 1.191975e+00  0.86436846   -0.50215648   2.88610562
+    ## 2016 1.801176e+00  1.03366615   -0.22477290   3.82712394
+    ## 2017 1.912784e+00  1.35580833   -0.74455198   4.57011902
+    ## 2018 3.324294e-01 76.42242620 -149.45277357 150.11763237
 
 Obviously, these estimates are nonsense because we selected only 1500
 participants for this example (a small number of seroconversion events
@@ -464,9 +458,9 @@ unireg(
 ```
 
     ## 
-    ## Mon May 30 18:22:24 2022
+    ## Mon May 30 21:54:03 2022
     ## Done running unireg.
-    ## Total Elapsed Time: 0.46100000000115 seconds
+    ## Total Elapsed Time: 0.454000000001543 seconds
     ## Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat_mnth.txt
     ## NULL
 
@@ -490,20 +484,20 @@ MIaggregate(gdat50_mnth)
 ```
 
     ##    Year sero_event    pyears
-    ## 1  2005       1.08 173.76832
-    ## 2  2006       6.58 380.59921
-    ## 3  2007       7.52 447.87055
-    ## 4  2008       8.84 482.57177
-    ## 5  2009       8.00 458.91181
-    ## 6  2010       8.06 443.03748
-    ## 7  2011       6.88 426.11707
-    ## 8  2012      10.68 382.19368
-    ## 9  2013      11.72 367.24386
-    ## 10 2014       7.54 357.27190
-    ## 11 2015       4.92 351.45895
-    ## 12 2016       5.08 286.68890
-    ## 13 2017       4.76 209.12016
-    ## 14 2018       1.34  91.71532
+    ## 1  2005       1.14 173.80572
+    ## 2  2006       6.16 380.59450
+    ## 3  2007       8.02 448.08909
+    ## 4  2008       9.14 482.35044
+    ## 5  2009       8.36 458.18426
+    ## 6  2010       7.64 442.40739
+    ## 7  2011       6.84 425.82111
+    ## 8  2012       9.78 382.43088
+    ## 9  2013      12.40 367.51759
+    ## 10 2014       7.08 357.75020
+    ## 11 2015       5.10 351.55324
+    ## 12 2016       5.80 286.48728
+    ## 13 2017       4.26 208.77366
+    ## 14 2018       1.28  91.72758
 
 For this example, we don’t see much improvement in time because the
 datasets are small (I selected only the first 2000 participants with
