@@ -31,6 +31,7 @@ will write an .Rda dataset to the same folder with your standard
 production .dta datasets.
 
 ``` r
+# If you have set getFiles, then you do not need to input a file path
 readHIVData()
 ```
 
@@ -43,20 +44,19 @@ hiv
 ```
 
     ## # A tibble: 168,196 × 10
-    ##    IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA          HIVNegative
-    ##     <int>   <int> <date>         <dbl>  <int> <dbl> <chr>          <date>     
-    ##  1     16    2830 2009-06-02         0      1    56 Southern PIPSA 2009-06-02 
-    ##  2     16    2830 2011-05-23         0      1    58 Southern PIPSA 2011-05-23 
-    ##  3     17    9274 2004-02-09         0      1    35 Southern PIPSA 2004-02-09 
-    ##  4     17    9274 2005-06-02         0      1    36 Southern PIPSA 2005-06-02 
-    ##  5     17    9274 2006-06-01         0      1    37 Southern PIPSA 2006-06-01 
-    ##  6     17    9274 2010-08-19         0      1    42 Southern PIPSA 2010-08-19 
-    ##  7     17    9274 2011-08-06         0      1    43 Southern PIPSA 2011-08-06 
-    ##  8     17   18272 2017-10-17         1      1    49 Southern PIPSA NA         
-    ##  9     17   18272 2018-10-03         1      1    50 Southern PIPSA NA         
-    ## 10     19    7923 2009-08-04         0      1    69 Southern PIPSA 2009-08-04 
-    ## # … with 168,186 more rows, and 2 more variables: HIVPositive <date>,
-    ## #   Year <int>
+    ##    IIntID BSIntID VisitDate  HIVResult Female   Age PIPSA     Year HIVNegative
+    ##     <int>   <int> <date>         <dbl>  <int> <dbl> <chr>    <int> <date>     
+    ##  1     16    2830 2009-06-02         0      1    56 Souther…  2009 2009-06-02 
+    ##  2     16    2830 2011-05-23         0      1    58 Souther…  2011 2011-05-23 
+    ##  3     17    9274 2004-02-09         0      1    35 Souther…  2004 2004-02-09 
+    ##  4     17    9274 2005-06-02         0      1    36 Souther…  2005 2005-06-02 
+    ##  5     17    9274 2006-06-01         0      1    37 Souther…  2006 2006-06-01 
+    ##  6     17    9274 2010-08-19         0      1    42 Souther…  2010 2010-08-19 
+    ##  7     17    9274 2011-08-06         0      1    43 Souther…  2011 2011-08-06 
+    ##  8     17   18272 2017-10-17         1      1    49 Souther…  2017 NA         
+    ##  9     17   18272 2018-10-03         1      1    50 Souther…  2018 NA         
+    ## 10     19    7923 2009-08-04         0      1    69 Souther…  2009 2009-08-04 
+    ## # … with 168,186 more rows, and 1 more variable: HIVPositive <date>
 
 ## The dropTasP argument
 
@@ -146,6 +146,7 @@ With the large `SurveillanceEpisodes.dta` dataset, you run
 `readEpisodes`:
 
 ``` r
+# If you have set getFiles, then you do not need to input a file path
 readEpi <- readEpisodes()
 # Or if you want to keep TasP obs.
 readEpi <- readEpisodes(dropTasP=FALSE)
@@ -228,19 +229,8 @@ and women (`RD03-99 ACDIS WGH ALL.dta`). We use the `readWGH` and
 care of the file paths for you.
 
 ``` r
-getFiles()$mghfile # not needed if getFiles is set
-```
-
-    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD04-99 ACDIS MGH ALL.dta"
-
-``` r
+# If you have set getFiles, then you do not need to input a file path
 mgh <- readMGH()
-getFiles()$wghfile # not needed if getFiles is set
-```
-
-    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD03-99 ACDIS WGH ALL.dta"
-
-``` r
 wgh <- readWGH()
 ```
 
@@ -258,12 +248,7 @@ using the `getBSData` function. If you have set `getFiles`, the file
 path is taken care of.
 
 ``` r
-getFiles()$bsifile # not needed if getFiles is set
-```
-
-    ## [1] "/home/alain/Seafile/AHRI_Data/2020/RD01-03 ACDIS BoundedStructures.dta"
-
-``` r
+# If you have set getFiles, then you do not need to input a file path
 bs_dat <- getBSData()
 bs_dat
 ```
@@ -293,29 +278,22 @@ bs_dat
 ## Version control
 
 Following best data practices, the `ahri` package will never overwrite
-the default .dta datasets. If you for some reason change a default. dta
-dataset, make sure you save it as a different file to a different folder
-outside of your root folder.
-
-Always run `test_ahri_dta` if you think you somehow corrupted or wrote
-over the default .dta dataset(s). (See document `7 Test functions` of
-the documentation).
-
-If you set `write_rda=TRUE`, the `readHIVData` and `readEpisodes`
-functions will write/overwrite the .Rda datasets to the folder set in
-`getFiles`. I don’t think it makes sense to set different .dta and .Rda
-folders, otherwise confusion would result.
+the default .dta datasets. If you set `write_rda=TRUE`, the
+`readHIVData` and `readEpisodes` functions will write/overwrite the .Rda
+datasets to the folder set in `getFiles`. I don’t think it makes sense
+to set different .dta and .Rda folders, otherwise confusion would
+result.
 
 ## Motivation and performance
 
-The inquisitive user may ask why use functions such as `readHIVData` and
-`readEpisodes` at all? Also, doesn’t the `dropTasP` and `write_rda` add
-some additional complexity to the data flow?
+You may ask why use functions such as `readHIVData` and `readEpisodes`
+at all? Also, doesn’t the `dropTasP` and `write_rda` add some additional
+complexity to the data flow?
 
-First, where necessary, `ahri` writes the datasets to Rda files to
+First, where necessary, `ahri` writes the datasets to .Rda files to
 improve performance and speed. The Episodes `SurveillanceEpisodes.dta`
 file is very large. It takes time to read it in. `readEpisodes` is
-designed to speed this step up by writing an Rda to file once. You can
+designed to speed this step up by writing an .Rda file once. You can
 then load the dataset into memory using `getEpisodes`. Here is a time
 comparison of both steps on my system:
 
@@ -335,16 +313,17 @@ reduces wait time throughout the `ahri` library. And it should for you
 too.
 
 Second, I think it is safe to drop TasP observations if your analysis
-includes data prior to 2017. No-one has systematically studied the
-demographic and health differences between the TasP and PIP surveillance
-areas. In addition, setting `dropTasP` at the very beginning of with
-`readEpisodes` or `getHIVData` will greatly simply your work flow.
-Decide if you want to keep TasP observations or not at the very
-beginning, and then move on with your analysis without worrying about it
-again. If you don’t like this approach, then you should do
+includes data prior to 2017. No study has yet to systematically document
+the demographic and health differences between the TasP and PIP
+surveillance areas. In addition, setting `dropTasP` at the very
+beginning of with `readEpisodes` or `getHIVData` will greatly simply
+your work flow. Decide if you want to keep TasP observations (or not) at
+the beginning, and then move on with your analysis without worrying
+about it again. If you don’t like this approach, then you should do
 `readHIVData(dropTasP=FALSE)` (and the same for `readEpisodes`). Also
 note that there is a standalone function called `dropTasP` that you can
-use to manually drop TasP areas (see the document `3 Set functions` for
+use to manually drop TasP areas (see the document [3 Set
+functions](https://github.com/vando026/ahri/wiki/3-Set-functions) for
 more information).
 
-(This document was compiled with `ahri` version 1.4.0 )
+(This document was compiled with `ahri` version 1.4.3 )
