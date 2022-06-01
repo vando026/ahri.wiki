@@ -132,10 +132,11 @@ summary(epi$Age)[c(1, 6)]
 
 ## The setAge function
 
-The `setHIV` and `setEpisodes` are all purpose functions. Begind the
-scences they call the `setAge` function, which subsets the age and sex
-for any dataset, providing it has the required `Age` and `Female`
-variables.
+`setHIV` and `setEpisodes` are high level functions that call the
+`setAge` and `setData` functions, which I document below. I have made
+these functions available in case you want to use them for specific
+tasks, such as to subset any dataset by age and sex, providing it has
+the required `Age` and `Female` variables.
 
 ``` r
 hiv <- getHIV()
@@ -230,20 +231,20 @@ epi4 <- setData(epi2, Args, time2="ObservationStart", birthdate=getBirthDate())
 epi4
 ```
 
-    ## # A tibble: 227,196 × 8
+    ## # A tibble: 228,153 × 8
     ##    IIntID  Year Female ObservationStart ObservationEnd   Age AgeCat    Val
     ##     <int> <int>  <int> <date>           <date>         <dbl> <fct>   <int>
-    ##  1     21  2005      0 2005-05-19       2005-05-29        15 [15,20)     1
-    ##  2     29  2009      0 2009-09-06       2009-12-31        15 [15,20)     1
-    ##  3     29  2010      0 2010-01-01       2010-03-11        16 [15,20)     1
-    ##  4     29  2010      0 2010-09-06       2010-09-24        16 [15,20)     1
-    ##  5     29  2011      0 2011-04-13       2011-06-01        17 [15,20)     1
-    ##  6     29  2012      0 2012-09-06       2012-12-31        18 [15,20)     1
-    ##  7     29  2013      0 2013-01-01       2013-01-13        19 [15,20)     1
-    ##  8     29  2013      0 2013-01-14       2013-01-25        19 [15,20)     1
-    ##  9     29  2013      0 2013-01-26       2013-03-22        19 [15,20)     1
+    ##  1     29  2010      0 2010-09-06       2010-09-24        16 [15,20)     1
+    ##  2     29  2011      0 2011-01-01       2011-04-12        17 [15,20)     1
+    ##  3     29  2011      0 2011-07-21       2011-09-05        17 [15,20)     1
+    ##  4     29  2012      0 2012-01-01       2012-09-05        18 [15,20)     1
+    ##  5     29  2013      0 2013-01-01       2013-01-13        19 [15,20)     1
+    ##  6     29  2013      0 2013-01-14       2013-01-25        19 [15,20)     1
+    ##  7     29  2013      0 2013-09-06       2013-10-23        19 [15,20)     1
+    ##  8     30  2005      0 2005-02-16       2005-07-05        19 [15,20)     1
+    ##  9     30  2005      0 2005-07-06       2005-12-31        19 [15,20)     1
     ## 10     32  2011      0 2011-11-21       2011-12-31        15 [15,20)     1
-    ## # … with 227,186 more rows
+    ## # … with 228,143 more rows
 
 The `setFun` argument in `setArgs` becomes useful when you have to
 process data in the ith iteration of i = 1,…K iterations.
