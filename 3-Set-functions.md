@@ -3,11 +3,18 @@
     -   [The setHIV and setEpisodes
         functions](#the-sethiv-and-setepisodes-functions)
     -   [The setAge function](#the-setage-function)
+    -   [The makeAgeVars function](#the-makeagevars-function)
     -   [The getBirthDate function](#the-getbirthdate-function)
     -   [The setData function](#the-setdata-function)
     -   [The dropTasP function](#the-droptasp-function)
 
 # Setting the data
+
+In this vignette I describe some functions for simplifying the decisions
+that you make about your analysis. For example, I you want to calculate
+HIV incidence for women aged 20 to 35 years, then you can pass these
+parameters to a master function, which will then ensure that HIV
+incidence is calculated for this sub-group.
 
 ## The setArgs function
 
@@ -21,20 +28,17 @@ You can see the arguments in the help file if you type `?setArgs` or
 print them to the console.
 
 ``` r
+library(ahri)
+getFiles <- setFiles("~/Seafile/AHRI_Data/2020")
 Args <- setArgs()
 # This will show default arguments
 Args$Years
-```
-
-    ##  [1] 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013
-    ## [15] 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025
-
-``` r
+ [1] 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013
+[15] 2014 2015 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025
 Args$Age
+$All
+[1]   0 100
 ```
-
-    ## $All
-    ## [1]   0 100
 
 `setArgs` is most useful when trying to set the data, for example, by
 year, sex, and age. We just set the arguments once, and use them for the
@@ -56,22 +60,13 @@ an argument.
 ``` r
 hiv <- setHIV(Args)
 sort(unique(hiv$Year))
-```
-
-    ## [1] 2010 2011 2012 2013 2014 2015 2016 2017 2018
-
-``` r
+[1] 2010 2011 2012 2013 2014 2015 2016 2017 2018
 unique(hiv$Female)
-```
-
-    ## [1] 1 0
-
-``` r
+[1] 1 0
 summary(hiv$Age)[c(1, 6)]
+Min. Max. 
+  15   49 
 ```
-
-    ## Min. Max. 
-    ##   15   49
 
 The `hiv` dataset is now subset by year, age, and sex. We can restrict
 the data to only men aged 15 to 25 years as follows.
@@ -81,16 +76,11 @@ Args <- setArgs(Years=c(2010:2018),
   Age=list(Mal=c(15, 25)))
 hiv <- setHIV(Args)
 unique(hiv$Female)
-```
-
-    ## [1] 0
-
-``` r
+[1] 0
 summary(hiv$Age)[c(1, 6)]
+Min. Max. 
+  15   25 
 ```
-
-    ## Min. Max. 
-    ##   15   25
 
 We can set different ages for men and women:
 
@@ -99,17 +89,12 @@ Args <- setArgs(Years=c(2010:2018),
   Age=list(Mal=c(15, 25), Fem=c(15, 35)))
 hiv <- setHIV(Args)
 summary(hiv$Age[hiv$Female==1])[c(1, 6)]
-```
-
-    ## Min. Max. 
-    ##   15   35
-
-``` r
+Min. Max. 
+  15   35 
 summary(hiv$Age[hiv$Female==0])[c(1, 6)]
+Min. Max. 
+  15   25 
 ```
-
-    ## Min. Max. 
-    ##   15   25
 
 This is the same for the `setEpisodes` function.
 
@@ -119,16 +104,11 @@ Args <- setArgs(
   Age=list(All=c(25, 40)))
 epi <- setEpisodes(Args)
 sort(unique(epi$Year))
-```
-
-    ##  [1] 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018
-
-``` r
+ [1] 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 2017 2018
 summary(epi$Age)[c(1, 6)]
+Min. Max. 
+  25   40 
 ```
-
-    ## Min. Max. 
-    ##   25   40
 
 ## The setAge function
 
@@ -143,17 +123,61 @@ hiv <- getHIV()
 Args <- setArgs(Years=c(2005:2018), Age=list(Fem=c(15, 19), Mal=c(15, 25)))
 hiv <- setAge(hiv, Args)
 summary(hiv$Age[hiv$Female==1])[c(1, 6)]
+Min. Max. 
+  15   19 
+summary(hiv$Age[hiv$Female==0])[c(1, 6)]
+Min. Max. 
+  15   25 
 ```
 
-    ## Min. Max. 
-    ##   15   19
+## The makeAgeVars function
+
+We have seen with the `setData` function that an `Age` variable will be
+created if one doesn’t exist. Under the hood, `setData` is calling a
+function called `makeAgeVars`. This function will also create an age
+category variable called `AgeCat`.
 
 ``` r
-summary(hiv$Age[hiv$Female==0])[c(1, 6)]
+Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 49)))
+hiv <- setHIV(Args)
+levels(hiv$AgeCat)
+[1] "[15,20)" "[20,25)" "[25,30)" "[30,35)" "[35,40)" "[40,45)" "[45,50)"
 ```
 
-    ## Min. Max. 
-    ##   15   25
+The length of the categories is determined by an argument to
+`setArgs$AgeBy`, with a default length of 5 years. You can change this
+length. For example, let’s say we want 10 year age categories.
+
+``` r
+Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 49)), AgeBy=10)
+hiv <- setHIV(Args)
+levels(hiv$AgeCat)
+[1] "[15,25)" "[25,35)" "[35,45)" "[45,55)"
+```
+
+Or you could create custom age categories using the `AgeCat` argument:
+
+``` r
+Args <- setArgs(Years=c(2005:2018), 
+  Age=list(All=c(15, 49)), AgeCat=c(15, 20, 25, 30, 40, 50))
+hiv <- setHIV(Args)
+levels(hiv$AgeCat)
+[1] "[15,20)" "[20,25)" "[25,30)" "[30,40)" "[40,50)"
+```
+
+We can generate an `AgeCat` variable for any dataset so long as we have
+an `Age` or `time2` variable.
+
+``` r
+Args <- setArgs(Years=c(2005:2018), 
+  Age=list(All=c(15, 49)), AgeCat=c(15, 20, 25, 30, 40, 50))
+hiv <- getHIV() 
+# Age is an existing variable in hiv
+hiv <- setAge(hiv, Args)
+hiv <- makeAgeVars(hiv, age_cut=Args$AgeCat)
+levels(hiv$AgeCat)
+[1] "[15,20)" "[20,25)" "[25,30)" "[30,40)" "[40,50)"
+```
 
 ## The getBirthDate function
 
@@ -163,22 +187,21 @@ Birth) variable from the `getEpisodes` dataset.
 ``` r
 bdat <- getBirthDate()
 bdat
+# A tibble: 178,452 × 2
+   IIntID DateOfBirth
+    <int> <date>     
+ 1     11 1945-01-10 
+ 2     12 1940-12-26 
+ 3     13 1961-03-07 
+ 4     14 1974-12-24 
+ 5     15 1977-08-05 
+ 6     16 1952-11-16 
+ 7     17 1968-06-05 
+ 8     18 1979-04-05 
+ 9     19 1939-08-18 
+10     20 1973-06-25 
+# … with 178,442 more rows
 ```
-
-    ## # A tibble: 178,452 × 2
-    ##    IIntID DateOfBirth
-    ##     <int> <date>     
-    ##  1     11 1945-01-10 
-    ##  2     12 1940-12-26 
-    ##  3     13 1961-03-07 
-    ##  4     14 1974-12-24 
-    ##  5     15 1977-08-05 
-    ##  6     16 1952-11-16 
-    ##  7     17 1968-06-05 
-    ##  8     18 1979-04-05 
-    ##  9     19 1939-08-18 
-    ## 10     20 1973-06-25 
-    ## # … with 178,442 more rows
 
 This is mainly a helper fuction used elsewhere, as demonstrated below.
 
@@ -201,20 +224,15 @@ epi <- getEpisodes()
 # No Age variable
 epi2 <- dplyr::select(epi, IIntID, Year, Female, ObservationStart, ObservationEnd)
 names(epi2)
-```
-
-    ## [1] "IIntID"           "Year"             "Female"          
-    ## [4] "ObservationStart" "ObservationEnd"
-
-``` r
+[1] "IIntID"           "Year"             "Female"          
+[4] "ObservationStart" "ObservationEnd"  
 Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 35)))
 # Make age at the start of the episode
 epi3 <- setData(epi2, Args, time2="ObservationStart", birthdate=getBirthDate())
 summary(epi3$Age)[c(1, 6)]
+Min. Max. 
+  15   35 
 ```
-
-    ## Min. Max. 
-    ##   15   35
 
 You can also pass on a custom function to `setData` through `setArgs` to
 do further data processing. For example, let’s keep participants
@@ -229,22 +247,21 @@ dropID <- function(dat) {
 Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 19)), setFun=dropID)
 epi4 <- setData(epi2, Args, time2="ObservationStart", birthdate=getBirthDate())
 epi4
+# A tibble: 227,037 × 8
+   IIntID  Year Female ObservationStart ObservationEnd   Age AgeCat    Val
+    <int> <int>  <int> <date>           <date>         <dbl> <fct>   <int>
+ 1     29  2009      0 2009-03-29       2009-09-05        15 [15,20)     1
+ 2     29  2010      0 2010-03-12       2010-09-05        16 [15,20)     1
+ 3     29  2010      0 2010-09-25       2010-12-31        17 [15,20)     1
+ 4     29  2011      0 2011-01-01       2011-04-12        17 [15,20)     1
+ 5     29  2011      0 2011-04-13       2011-06-01        17 [15,20)     1
+ 6     29  2011      0 2011-07-21       2011-09-05        17 [15,20)     1
+ 7     29  2011      0 2011-09-06       2011-11-20        17 [15,20)     1
+ 8     29  2012      0 2012-01-01       2012-09-05        18 [15,20)     1
+ 9     29  2013      0 2013-01-26       2013-03-22        19 [15,20)     1
+10     29  2013      0 2013-03-23       2013-09-05        19 [15,20)     1
+# … with 227,027 more rows
 ```
-
-    ## # A tibble: 228,153 × 8
-    ##    IIntID  Year Female ObservationStart ObservationEnd   Age AgeCat    Val
-    ##     <int> <int>  <int> <date>           <date>         <dbl> <fct>   <int>
-    ##  1     29  2010      0 2010-09-06       2010-09-24        16 [15,20)     1
-    ##  2     29  2011      0 2011-01-01       2011-04-12        17 [15,20)     1
-    ##  3     29  2011      0 2011-07-21       2011-09-05        17 [15,20)     1
-    ##  4     29  2012      0 2012-01-01       2012-09-05        18 [15,20)     1
-    ##  5     29  2013      0 2013-01-01       2013-01-13        19 [15,20)     1
-    ##  6     29  2013      0 2013-01-14       2013-01-25        19 [15,20)     1
-    ##  7     29  2013      0 2013-09-06       2013-10-23        19 [15,20)     1
-    ##  8     30  2005      0 2005-02-16       2005-07-05        19 [15,20)     1
-    ##  9     30  2005      0 2005-07-06       2005-12-31        19 [15,20)     1
-    ## 10     32  2011      0 2011-11-21       2011-12-31        15 [15,20)     1
-    ## # … with 228,143 more rows
 
 The `setFun` argument in `setArgs` becomes useful when you have to
 process data in the ith iteration of i = 1,…K iterations.
@@ -260,15 +277,10 @@ these observations.
 ``` r
 hiv <- readHIVData(dropTasP=FALSE, write_rda=FALSE)
 nrow(hiv)
-```
-
-    ## [1] 184985
-
-``` r
+[1] 184985
 hiv1 <- dropTasPData(hiv)
 nrow(hiv1)
+[1] 168196
 ```
-
-    ## [1] 168196
 
 (This document was compiled with `ahri` version 1.4.3 )

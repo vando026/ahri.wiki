@@ -1,4 +1,3 @@
--   [The makeAgeVars function](#the-makeagevars-function)
 -   [The makePropRes function](#the-makepropres-function)
 -   [The getBSMax function](#the-getbsmax-function)
 -   [The getARTDates and getEverART
@@ -6,58 +5,8 @@
 -   [The getCircumcisionData and addCircumVar
     functions](#the-getcircumcisiondata-and-addcircumvar-functions)
 
-In this document I discuss some functions for making new variables or
-getting variables from existing datasets. (Update 2022: These functions
-have not been tested with AHRI data \> 2020.)
-
-## The makeAgeVars function
-
-We have seen with the `setData` function that an `Age` variable will be
-created if one doesn’t exist. Under the hood, `setData` is calling a
-function called `makeAgeVars`. This function will also create an age
-category variable called `AgeCat`.
-
-``` r
-Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 49)))
-hiv <- setHIV(Args)
-levels(hiv$AgeCat)
-[1] "[15,20)" "[20,25)" "[25,30)" "[30,35)" "[35,40)" "[40,45)" "[45,50)"
-```
-
-The length of the categories is determined by an argument to
-`setArgs$AgeBy`, with a default length of 5 years. You can change this
-length. For example, let’s say we want 10 year age categories.
-
-``` r
-Args <- setArgs(Years=c(2005:2018), Age=list(All=c(15, 49)), AgeBy=10)
-hiv <- setHIV(Args)
-levels(hiv$AgeCat)
-[1] "[15,25)" "[25,35)" "[35,45)" "[45,55)"
-```
-
-Or you could create custom age categories using the `AgeCat` argument:
-
-``` r
-Args <- setArgs(Years=c(2005:2018), 
-  Age=list(All=c(15, 49)), AgeCat=c(15, 20, 25, 30, 40, 50))
-hiv <- setHIV(Args)
-levels(hiv$AgeCat)
-[1] "[15,20)" "[20,25)" "[25,30)" "[30,40)" "[40,50)"
-```
-
-We can generate an `AgeCat` variable for any dataset so long as we have
-an `Age` or `time2` variable.
-
-``` r
-Args <- setArgs(Years=c(2005:2018), 
-  Age=list(All=c(15, 49)), AgeCat=c(15, 20, 25, 30, 40, 50))
-hiv <- getHIV() 
-# Age is an existing variable in hiv
-hiv <- setAge(hiv, Args)
-hiv <- makeAgeVars(hiv, age_cut=Args$AgeCat)
-levels(hiv$AgeCat)
-[1] "[15,20)" "[20,25)" "[25,30)" "[30,40)" "[40,50)"
-```
+In this vignette I discuss some utility functions that I commonly use
+when calculating the HIV incidence rates.
 
 ## The makePropRes function
 
@@ -182,8 +131,9 @@ getEverART(dat=getEpisodes())
 
 ## The getCircumcisionData and addCircumVar functions
 
-There are two basic functions for working with the male circumcision
-data: `getCircumcisionData` and `addCircumVar`.
+You may want to compare the HIV incidence rates between circumcised and
+uncircumcised men. There are two basic functions for working with the
+male circumcision data: `getCircumcisionData` and `addCircumVar`.
 
 The `getCircumcisionData` extracts the date of circumcision variable
 from the men’s general health dataset (see the `getMGH`).
@@ -240,4 +190,4 @@ addCircumVar(sdat)
 When the second argument is omitted, `addCircumVar` calls
 `getCircumcisionData`.
 
-(This document was compiled with `ahri` version 1.4.0 )
+(This document was compiled with `ahri` version 1.4.3 )
