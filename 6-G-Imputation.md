@@ -42,9 +42,9 @@ install.packages(system.file("IntCens_0.2.tar.gz", package = "ahri"),
 
 # Step 1
 
-The `ahri` library provides an example dataset called `gdat`, which I
-load for this tutorial. The `gdat` dataset shows the test times and
-covariate values for the participants. We will use the time-varying
+The `ahri` library provides an example dataset called `gdat_demo`, which
+I load for this tutorial. The `gdat_demo` dataset shows the test times
+and covariate values for the participants. We will use the time-varying
 covariates: mean centered age (`Age0`), mean-centered age-squared
 (`Age2`), and an ever circumcised variable (`EverCircum`).
 
@@ -52,36 +52,35 @@ covariates: mean centered age (`Age0`), mean-centered age-squared
 library(ahri)
 library(dplyr)
 library(IntCens)
-data(gdat)
-gdat
+data(gdat_demo)
+gdat_demo
+# A tibble: 6,042 × 11
+# Groups:   IIntID [1,022]
+   IIntID  Year  Time sero_event obs_start  obs_end    late_neg   early_pos
+    <int> <int> <int>      <dbl> <date>     <date>     <date>     <date>   
+ 1     28  2005    74          0 2005-10-19 2006-01-01 2006-10-06 NA       
+ 2     28  2006   352          0 2006-01-01 2006-10-06 2006-10-06 NA       
+ 3     29  2011   213          0 2011-06-02 2012-01-01 2013-03-22 NA       
+ 4     29  2012   579          0 2012-01-01 2013-01-01 2013-03-22 NA       
+ 5     29  2013   659          0 2013-01-01 2013-03-22 2013-03-22 NA       
+ 6     30  2010   229          0 2010-05-17 2011-01-01 2011-05-21 NA       
+ 7     30  2011   369          0 2011-01-01 2011-05-21 2011-05-21 NA       
+ 8     36  2011   225          0 2011-05-21 2012-01-01 2013-03-23 NA       
+ 9     36  2012   591          0 2012-01-01 2013-01-01 2013-03-23 NA       
+10     36  2013   672          0 2013-01-01 2013-03-23 2013-03-23 NA       
+# … with 6,032 more rows, and 3 more variables: Age0 <dbl>, Age2 <dbl>,
+#   EverCircum <dbl>
 ```
 
-    ## # A tibble: 6,042 × 11
-    ## # Groups:   IIntID [1,022]
-    ##    IIntID  Year  Time sero_event obs_start  obs_end    late_neg   early_pos
-    ##     <int> <int> <int>      <dbl> <date>     <date>     <date>     <date>   
-    ##  1     28  2005    74          0 2005-10-19 2006-01-01 2006-10-06 NA       
-    ##  2     28  2006   352          0 2006-01-01 2006-10-06 2006-10-06 NA       
-    ##  3     29  2011   213          0 2011-06-02 2012-01-01 2013-03-22 NA       
-    ##  4     29  2012   579          0 2012-01-01 2013-01-01 2013-03-22 NA       
-    ##  5     29  2013   659          0 2013-01-01 2013-03-22 2013-03-22 NA       
-    ##  6     30  2010   229          0 2010-05-17 2011-01-01 2011-05-21 NA       
-    ##  7     30  2011   369          0 2011-01-01 2011-05-21 2011-05-21 NA       
-    ##  8     36  2011   225          0 2011-05-21 2012-01-01 2013-03-23 NA       
-    ##  9     36  2012   591          0 2012-01-01 2013-01-01 2013-03-23 NA       
-    ## 10     36  2013   672          0 2013-01-01 2013-03-23 2013-03-23 NA       
-    ## # … with 6,032 more rows, and 3 more variables: Age0 <dbl>, Age2 <dbl>,
-    ## #   EverCircum <dbl>
-
-We will pass the `gdat` dataset to the G-imputation model, which will
-estimate the effects of the covariates on the interval censored
+We will pass the `gdat_demo` dataset to the G-imputation model, which
+will estimate the effects of the covariates on the interval censored
 infection times. The `unireg` takes a .txt file as input, so we must
-convert `gdat` to this format first. I write it to a folder on my home
-path (or whether you want to write it to).
+convert `gdat_demo` to this format first. I write it to a folder on my
+home path (or whether you want to write it to).
 
 ``` r
 home <- file.path('/home/alain/Seafile/AHRI_Data')
-write.table(gdat, file=file.path(home, "intcens/input_data.txt"),
+write.table(gdat_demo, file=file.path(home, "intcens/input_data.txt"),
   row.names=FALSE, quote=FALSE)
 ```
 
@@ -98,14 +97,13 @@ unireg(input = file.path(home, "intcens/input_data.txt"),
   output = file.path(home, "intcens/res_dat.txt"),
   model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   subject_id = "IIntID", convergence_threshold=0.01, r = 1.0)
-```
 
-    ## 
-    ## Tue Jun  7 09:41:45 2022
-    ## Done running unireg.
-    ## Total Elapsed Time: 2.67900000000009 seconds
-    ## Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat.txt
-    ## NULL
+Sat Jun 11 14:25:39 2022
+Done running unireg.
+Total Elapsed Time: 2.56999999999999 seconds
+Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat.txt
+NULL
+```
 
 ## The readUniRegResults function
 
@@ -120,39 +118,30 @@ ureg_res <- readUniRegResults(
   File=file.path(home, "intcens/res_dat.txt"))
 # The CHF
 ureg_res$sdat[1:10, ]
-```
-
-    ##    Time     Estimate
-    ## 1   123 0.000000e+00
-    ## 2   148 2.854275e-18
-    ## 3   160 6.053202e-12
-    ## 4   178 4.129545e-08
-    ## 5   194 8.336065e-08
-    ## 6   214 1.214390e-07
-    ## 7   229 1.585801e-07
-    ## 8   242 1.935939e-07
-    ## 9   244 2.286314e-07
-    ## 10  253 2.636784e-07
-
-``` r
+   Time     Estimate
+1   123 0.000000e+00
+2   148 2.854275e-18
+3   160 6.053202e-12
+4   178 4.129545e-08
+5   194 8.336065e-08
+6   214 1.214390e-07
+7   229 1.585801e-07
+8   242 1.935939e-07
+9   244 2.286314e-07
+10  253 2.636784e-07
 # The covariance matrix
 ureg_res$cdat
-```
-
-    ##                     Age0          Age2    EverCircum
-    ## Age0        0.0006382393 -3.144440e-05  9.235326e-04
-    ## Age2       -0.0000314444  2.105786e-06 -4.150468e-05
-    ## EverCircum  0.0009235326 -4.150468e-05  1.230113e-01
-
-``` r
+                    Age0          Age2    EverCircum
+Age0        0.0006382393 -3.144440e-05  9.235326e-04
+Age2       -0.0000314444  2.105786e-06 -4.150468e-05
+EverCircum  0.0009235326 -4.150468e-05  1.230113e-01
 # The coefficient estimates
 ureg_res$edat
+   Covariate     Estimate   Std_Error     Z-Stat      P-value
+1       Age0  0.076858365 0.025263398  3.0422813 0.0023479234
+2       Age2 -0.004908128 0.001451133 -3.3822741 0.0007188838
+3 EverCircum  0.078147437 0.350729680  0.2228139 0.8236803728
 ```
-
-    ##    Covariate     Estimate   Std_Error     Z-Stat      P-value
-    ## 1       Age0  0.076858365 0.025263398  3.0422813 0.0023479234
-    ## 2       Age2 -0.004908128 0.001451133 -3.3822741 0.0007188838
-    ## 3 EverCircum  0.078147437 0.350729680  0.2228139 0.8236803728
 
 From the output, we see that the coefficients, standard errors, z-score,
 and p-values are provided. Note that the coefficients were estimated
@@ -169,8 +158,8 @@ we wish to impute the infection times then an additional step is needed.
 We wish to impute an infection times for each positive repeat-tester
 conditional on his or her auxiliary data. For this purpose, we have
 developed the `gImpute` function. `gImpute` takes as arguments the
-`gdat` dataset and the `ureg_res` results from `readUniRegResults` (see
-the above code). Let’s say we want to impute 50 infection times per
+`gdat_demo` dataset and the `ureg_res` results from `readUniRegResults`
+(see the above code). Let’s say we want to impute 50 infection times per
 repeat-tester between 2005 and 2018. We can use our trusty `setArgs`
 function to take care of this.
 
@@ -181,21 +170,20 @@ Args <- setArgs(
   Age=list(Mal=c(15, 54)))
 ```
 
-Now we can run the `gImpute` function, which takes the `gdat` dataset
-and the `ureg_res` results, along with the number of infections to
-impute (`nSim`).
+Now we can run the `gImpute` function, which takes the `gdat_demo`
+dataset and the `ureg_res` results, along with the number of infections
+to impute (`nSim`).
 
 ``` r
-gdates <- gImpute(gdat, ureg_res, nSim=Args$nSim)
+gdates <- gImpute(gdat_demo, ureg_res, nSim=Args$nSim)
 gdates[1:5, 1:10]
+  IIntID start_date obs_start late_neg early_pos   g1   g2   g3   g4   g5
+1    456      13067     13067     2165      3063 2325 3004 2871 2871 2642
+2   1267      16641     16641        0       347  326  325  326  328  332
+3   1290      17110     17110        0       530  328  332  334  467  331
+4   1356      12914     12914        0      2183  686 1449  710 1819 2175
+5   1432      13312     13312        0      2725 2325 2325 1819 2066 2640
 ```
-
-    ##   IIntID start_date obs_start late_neg early_pos   g1   g2   g3   g4   g5
-    ## 1    456      13067     13067     2165      3063 2999 2999 2871 2871 3004
-    ## 2   1267      16641     16641        0       347  328  332  328  332  324
-    ## 3   1290      17110     17110        0       530  331  457  457  440  332
-    ## 4   1356      12914     12914        0      2183 1950 1439 1260  709 1439
-    ## 5   1432      13312     13312        0      2725 2474  335 1439 1073  440
 
 Note that the *i* th column of infection times are prefixed by the
 letter `g` and represents the number of days since the `start_date`.
@@ -208,61 +196,59 @@ censoring interval.
 Let’s use the imputed infections dates to calculate the annual incidence
 of infection. To do this, we first need to merge the imputed infections
 data with the repeat-tester data. For convenience, a repeat-testers
-dataset (`rtdat`) is provided with this demonstration.
+dataset (`rtdat_demo`) is provided with this demonstration.
 
 ``` r
-data(rtdat)
-rtdat
+data(rtdat_demo)
+rtdat_demo
+# A tibble: 1,022 × 6
+   IIntID Female obs_start  late_neg   early_pos sero_event
+    <int>  <int> <date>     <date>     <date>         <dbl>
+ 1     28      0 2005-10-19 2006-10-06 NA                 0
+ 2     29      0 2011-06-02 2013-03-22 NA                 0
+ 3     30      0 2010-05-17 2011-05-21 NA                 0
+ 4     36      0 2011-05-21 2013-03-23 NA                 0
+ 5     45      0 2010-09-11 2011-09-06 NA                 0
+ 6     56      0 2006-08-21 2007-10-10 NA                 0
+ 7     86      0 2005-10-19 2012-04-21 NA                 0
+ 8     97      0 2005-02-17 2007-09-18 NA                 0
+ 9    150      0 2006-09-05 2010-07-28 NA                 0
+10    163      0 2007-08-19 2008-11-18 NA                 0
+# … with 1,012 more rows
 ```
 
-    ## # A tibble: 1,022 × 6
-    ##    IIntID Female obs_start  late_neg   early_pos sero_event
-    ##     <int>  <int> <date>     <date>     <date>         <dbl>
-    ##  1     28      0 2005-10-19 2006-10-06 NA                 0
-    ##  2     29      0 2011-06-02 2013-03-22 NA                 0
-    ##  3     30      0 2010-05-17 2011-05-21 NA                 0
-    ##  4     36      0 2011-05-21 2013-03-23 NA                 0
-    ##  5     45      0 2010-09-11 2011-09-06 NA                 0
-    ##  6     56      0 2006-08-21 2007-10-10 NA                 0
-    ##  7     86      0 2005-10-19 2012-04-21 NA                 0
-    ##  8     97      0 2005-02-17 2007-09-18 NA                 0
-    ##  9    150      0 2006-09-05 2010-07-28 NA                 0
-    ## 10    163      0 2007-08-19 2008-11-18 NA                 0
-    ## # … with 1,012 more rows
-
-These are the same repeat-testers from the `gdat` dataset, but with one
-repeat-tester per row and with the relevant test dates. Note, these test
-dates are required and must be named this way for the following `ahri`
-functions to work.
+These are the same repeat-testers from the `gdat_demo` dataset, but with
+one repeat-tester per row and with the relevant test dates. Note, these
+test dates are required and must be named this way for the following
+`ahri` functions to work.
 
 We want to merge in the *i* th column of imputed infections and create a
 new dataset. The `getGImpute` function achieves this task, which takes
-the repeat-testers (`rtdat`) dataset, imputed dates (`gdates`), and a
-value for *i*. The code below shows how to add the 1st column of
-`getGImpute` to `rtdat`. (Again, if you are using your own repeat-tester
-dataset, it must contain the variables `IIntID`, `obs_start`, `late_neg`
-and `early_pos`.)
+the repeat-testers (`rtdat_demo`) dataset, imputed dates (`gdates`), and
+a value for *i*. The code below shows how to add the 1st column of
+`getGImpute` to `rtdat_demo`. (Again, if you are using your own
+repeat-tester dataset, it must contain the variables `IIntID`,
+`obs_start`, `late_neg` and `early_pos`.)
 
 ``` r
-# Combine rtdat with the 1st iteration
-gdat_ex <- getGImpute(rtdat, gdates, 1)
+# Combine rtdat_demo with the 1st iteration
+gdat_ex <- getGImpute(rtdat_demo, gdates, 1)
 gdat_ex[gdat_ex$sero_event==1, ]
+# A tibble: 93 × 7
+   IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
+    <dbl>  <int> <date>     <date>     <date>          <dbl> <date>    
+ 1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2012-02-22
+ 2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-15
+ 3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-09-29
+ 4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2007-03-28
+ 5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2012-10-24
+ 6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2008-09-02
+ 7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2013-04-26
+ 8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2007-11-02
+ 9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2011-11-25
+10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2013-01-10
+# … with 83 more rows
 ```
-
-    ## # A tibble: 93 × 7
-    ##    IIntID Female obs_start  late_neg   early_pos  sero_event sero_date 
-    ##     <dbl>  <int> <date>     <date>     <date>          <dbl> <date>    
-    ##  1    456      0 2005-10-11 2011-09-16 2014-03-02          1 2013-12-27
-    ##  2   1267      0 2015-07-25 2015-07-25 2016-07-07          1 2016-06-17
-    ##  3   1290      0 2016-11-05 2016-11-05 2018-04-20          1 2017-10-02
-    ##  4   1356      0 2005-05-11 2005-05-11 2011-05-04          1 2010-09-12
-    ##  5   1432      0 2006-06-13 2006-06-13 2013-11-29          1 2013-03-22
-    ##  6   1445      0 2005-04-20 2007-07-12 2009-03-22          1 2009-03-12
-    ##  7   1566      0 2006-08-21 2010-02-03 2013-06-27          1 2010-07-30
-    ##  8   1668      0 2005-11-22 2005-11-22 2008-06-24          1 2007-03-01
-    ##  9   2113      0 2006-07-27 2009-03-26 2012-07-21          1 2011-11-25
-    ## 10   2417      0 2005-03-02 2011-01-24 2013-04-20          1 2011-11-12
-    ## # … with 83 more rows
 
 For all imputed datasets, we then right censor at the imputed infection
 times or at the latest-negative date if the repeat-tester did not
@@ -271,7 +257,7 @@ seroconvert during the observation period. The `ahri` function
 
 ``` r
 gdat50 <- lapply(seq(Args$nSim), function(i)
-  splitAtSeroDate(getGImpute(rtdat, gdates, i))) 
+  splitAtSeroDate(getGImpute(rtdat_demo, gdates, i))) 
 ```
 
 ## Calculating incidence
@@ -282,23 +268,22 @@ aggregate the seroconversion events and person-years.
 ``` r
 inc <- lapply(gdat50, AggByYear)
 MIaggregate(inc)
+   Year sero_event   pyears
+1  2005       0.40 174.0095
+2  2006       5.54 381.2548
+3  2007       9.40 447.8932
+4  2008       8.12 482.3897
+5  2009       8.80 458.6771
+6  2010       7.04 443.3802
+7  2011       7.70 426.5794
+8  2012       8.36 383.0104
+9  2013      12.36 369.1788
+10 2014       8.06 358.7878
+11 2015       5.52 352.1759
+12 2016       5.18 287.3861
+13 2017       4.88 209.5238
+14 2018       1.64  91.8694
 ```
-
-    ##    Year sero_event    pyears
-    ## 1  2005       0.46 174.01018
-    ## 2  2006       5.58 381.28000
-    ## 3  2007       8.90 448.18031
-    ## 4  2008       8.00 482.67389
-    ## 5  2009       9.56 458.51992
-    ## 6  2010       7.82 442.84715
-    ## 7  2011       6.88 425.98456
-    ## 8  2012       9.06 382.35192
-    ## 9  2013      12.24 367.89366
-    ## 10 2014       7.98 357.93139
-    ## 11 2015       4.62 352.11034
-    ## 12 2016       5.60 287.37117
-    ## 13 2017       4.64 209.57032
-    ## 14 2018       1.66  91.92876
 
 ## Standard errors using Rubin’s rules
 
@@ -324,26 +309,25 @@ sformula = "sero_event ~ -1 + Year + offset(log(tscale))"
 mods <- with(mdat, glm(as.formula(sformula), family=poisson))
 mres <- mitools::MIcombine(mods)
 mres
+Multiple imputation results:
+      with(mdat, glm(as.formula(sformula), family = poisson))
+      MIcombine.default(mods)
+            results          se
+Year2005 -13.113153 355.3603537
+Year2006  -4.266568   0.5208795
+Year2007  -3.890548   0.4142524
+Year2008  -4.144252   0.5337180
+Year2009  -3.994415   0.4596202
+Year2010  -4.195032   0.5279761
+Year2011  -4.061802   0.5013250
+Year2012  -3.865916   0.4708206
+Year2013  -3.433614   0.4140088
+Year2014  -3.846496   0.5006926
+Year2015  -4.224669   0.6020853
+Year2016  -4.060933   0.5537608
+Year2017  -3.844839   0.6858044
+Year2018  -5.688195 184.8939214
 ```
-
-    ## Multiple imputation results:
-    ##       with(mdat, glm(as.formula(sformula), family = poisson))
-    ##       MIcombine.default(mods)
-    ##             results          se
-    ## Year2005 -13.071568 355.3613201
-    ## Year2006  -4.261766   0.5242280
-    ## Year2007  -3.942946   0.4130586
-    ## Year2008  -4.161502   0.5414266
-    ## Year2009  -3.912166   0.4534513
-    ## Year2010  -4.089119   0.5155809
-    ## Year2011  -4.210674   0.6227136
-    ## Year2012  -3.801308   0.5275982
-    ## Year2013  -3.421362   0.3509515
-    ## Year2014  -3.842229   0.4677617
-    ## Year2015  -4.423358   0.6899438
-    ## Year2016  -3.985560   0.5494324
-    ## Year2017  -3.889086   0.6760944
-    ## Year2018  -5.429070 174.8211333
 
 The results show the estimates and standard errors in the untransformed
 scale. To transform to a rate per 100 person-years, we have to make a
@@ -353,45 +337,43 @@ new predictor dataset.
 pdat <- data.frame(Year = as.factor(Args$Years), 
   tscale=rep(1, length(Args$Years)))
 pdat
+   Year tscale
+1  2005      1
+2  2006      1
+3  2007      1
+4  2008      1
+5  2009      1
+6  2010      1
+7  2011      1
+8  2012      1
+9  2013      1
+10 2014      1
+11 2015      1
+12 2016      1
+13 2017      1
+14 2018      1
 ```
-
-    ##    Year tscale
-    ## 1  2005      1
-    ## 2  2006      1
-    ## 3  2007      1
-    ## 4  2008      1
-    ## 5  2009      1
-    ## 6  2010      1
-    ## 7  2011      1
-    ## 8  2012      1
-    ## 9  2013      1
-    ## 10 2014      1
-    ## 11 2015      1
-    ## 12 2016      1
-    ## 13 2017      1
-    ## 14 2018      1
 
 which we can pass to `MIpredict`.
 
 ``` r
 MIpredict(mods, newdata=pdat)
+              fit     se.fit           lci         uci
+2005 0.0002018506  0.0717297   -0.14038578   0.1407895
+2006 1.4029856736  0.7307864   -0.02932939   2.8353007
+2007 2.0434144814  0.8464893    0.38432602   3.7025029
+2008 1.5855288014  0.8462253   -0.07304229   3.2440999
+2009 1.8418209868  0.8465381    0.18263678   3.5010052
+2010 1.5070266759  0.7956741   -0.05246595   3.0665193
+2011 1.7217961534  0.8631795    0.02999540   3.4135969
+2012 2.0943723811  0.9860736    0.16170372   4.0270410
+2013 3.2270110177  1.3360108    0.60847794   5.8455441
+2014 2.1354429495  1.0692006    0.03984830   4.2310376
+2015 1.4630176068  0.8808614   -0.26343904   3.1894743
+2016 1.7232939633  0.9542926   -0.14708510   3.5936730
+2017 2.1389844227  1.4669248   -0.73613543   5.0141043
+2018 0.3385698039 62.5994987 -122.35419309 123.0313327
 ```
-
-    ##               fit      se.fit           lci        uci
-    ## 2005 0.0002104215  0.07477567   -0.14634720   0.146768
-    ## 2006 1.4097377793  0.73902395   -0.03872255   2.858198
-    ## 2007 1.9391005276  0.80096221    0.36924344   3.508958
-    ## 2008 1.5584136459  0.84376658   -0.09533847   3.212166
-    ## 2009 1.9997132237  0.90677262    0.22247155   3.776955
-    ## 2010 1.6753981511  0.86380333   -0.01762526   3.368422
-    ## 2011 1.4836360120  0.92388038   -0.32713626   3.294408
-    ## 2012 2.2341534528  1.17873545   -0.07612557   4.544432
-    ## 2013 3.2667926562  1.14648567    1.01972204   5.513863
-    ## 2014 2.1445755234  1.00315024    0.17843719   4.110714
-    ## 2015 1.1993883522  0.82751057   -0.42250256   2.821279
-    ## 2016 1.8582031842  1.02095703   -0.14283583   3.859242
-    ## 2017 2.0464044223  1.38356255   -0.66532835   4.758137
-    ## 2018 0.4387176153 76.69711072 -149.88485712 150.762292
 
 Obviously, these estimates are nonsense because we selected only 1500
 participants for this example (a small number of seroconversion events
@@ -416,31 +398,27 @@ setting the time scale to a year or even half-yearly would defeat the
 purpose of G-imputation for this particular application.)
 
 Let’s transition to a month time scale using the following approach.
-First, we construct a new `Time` variable for `gdat`.
+First, we construct a new `Time` variable for `gdat_demo`.
 
 ``` r
 # Convert to month
-gdat_mnth <- group_by(gdat, IIntID) %>% dplyr::mutate(Time = round(Time/30.44))
+gdat_mnth <- group_by(gdat_demo, IIntID) %>% dplyr::mutate(Time = round(Time/30.44))
 select(gdat_mnth, IIntID, obs_start, obs_end, Time, Year, sero_event)
-```
-
-    ## # A tibble: 6,042 × 6
-    ## # Groups:   IIntID [1,022]
-    ##    IIntID obs_start  obs_end     Time  Year sero_event
-    ##     <int> <date>     <date>     <dbl> <int>      <dbl>
-    ##  1     28 2005-10-19 2006-01-01     2  2005          0
-    ##  2     28 2006-01-01 2006-10-06    12  2006          0
-    ##  3     29 2011-06-02 2012-01-01     7  2011          0
-    ##  4     29 2012-01-01 2013-01-01    19  2012          0
-    ##  5     29 2013-01-01 2013-03-22    22  2013          0
-    ##  6     30 2010-05-17 2011-01-01     8  2010          0
-    ##  7     30 2011-01-01 2011-05-21    12  2011          0
-    ##  8     36 2011-05-21 2012-01-01     7  2011          0
-    ##  9     36 2012-01-01 2013-01-01    19  2012          0
-    ## 10     36 2013-01-01 2013-03-23    22  2013          0
-    ## # … with 6,032 more rows
-
-``` r
+# A tibble: 6,042 × 6
+# Groups:   IIntID [1,022]
+   IIntID obs_start  obs_end     Time  Year sero_event
+    <int> <date>     <date>     <dbl> <int>      <dbl>
+ 1     28 2005-10-19 2006-01-01     2  2005          0
+ 2     28 2006-01-01 2006-10-06    12  2006          0
+ 3     29 2011-06-02 2012-01-01     7  2011          0
+ 4     29 2012-01-01 2013-01-01    19  2012          0
+ 5     29 2013-01-01 2013-03-22    22  2013          0
+ 6     30 2010-05-17 2011-01-01     8  2010          0
+ 7     30 2011-01-01 2011-05-21    12  2011          0
+ 8     36 2011-05-21 2012-01-01     7  2011          0
+ 9     36 2012-01-01 2013-01-01    19  2012          0
+10     36 2013-01-01 2013-03-23    22  2013          0
+# … with 6,032 more rows
 # Keep only what is needed
 idat_mnth <- select(gdat_mnth, IIntID, Time, sero_event, Age0, Age2, EverCircum)
 write.table(idat_mnth, file=file.path(home, "intcens/input_data_mnth.txt"),
@@ -455,16 +433,13 @@ unireg(
   output = file.path(home, "intcens/res_dat_mnth.txt"),
   model = "(Time, sero_event) = Age0 + Age2 + EverCircum",
   subject_id="IIntID", r = 1.0, convergence_threshold = 0.01)
-```
 
-    ## 
-    ## Tue Jun  7 09:41:49 2022
-    ## Done running unireg.
-    ## Total Elapsed Time: 0.473999999999933 seconds
-    ## Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat_mnth.txt
-    ## NULL
+Sat Jun 11 14:25:43 2022
+Done running unireg.
+Total Elapsed Time: 0.466000000000008 seconds
+Check output in: /home/alain/Seafile/AHRI_Data/intcens/res_dat_mnth.txt
+NULL
 
-``` r
 ureg_res_mnth <- readUniRegResults(
   File=file.path(home, "intcens/res_dat_mnth.txt"))
 ```
@@ -478,26 +453,25 @@ argument its proper value, in this case, the scale for a month.
 gdates_mnth <- gImpute(gdat_mnth, ureg_res_mnth, nSim=Args$nSim, tscale=30.44)
 
 gdat50_mnth <- lapply(seq(Args$nSim), function(i)
-  splitAtSeroDate(getGImpute(rtdat, gdates_mnth, i))) 
+  splitAtSeroDate(getGImpute(rtdat_demo, gdates_mnth, i))) 
 gdat50_mnth <- lapply(gdat50_mnth, AggByYear)
 MIaggregate(gdat50_mnth)
+   Year sero_event    pyears
+1  2005       1.12 173.78902
+2  2006       6.74 380.42289
+3  2007       8.28 447.15504
+4  2008       8.66 481.68712
+5  2009       8.26 458.18114
+6  2010       7.78 441.99381
+7  2011       6.32 425.61621
+8  2012      10.00 382.35986
+9  2013      12.18 367.56068
+10 2014       7.24 357.52257
+11 2015       4.78 351.61172
+12 2016       5.52 287.01366
+13 2017       4.72 209.33662
+14 2018       1.40  91.73843
 ```
-
-    ##    Year sero_event    pyears
-    ## 1  2005       1.20 173.75956
-    ## 2  2006       6.66 380.24816
-    ## 3  2007       7.38 447.72353
-    ## 4  2008       8.90 482.45136
-    ## 5  2009       8.14 458.55376
-    ## 6  2010       7.76 442.81610
-    ## 7  2011       7.14 426.09539
-    ## 8  2012      10.38 381.99069
-    ## 9  2013      11.66 367.66335
-    ## 10 2014       7.32 357.60624
-    ## 11 2015       4.80 351.89810
-    ## 12 2016       5.10 287.09081
-    ## 13 2017       5.14 209.39658
-    ## 14 2018       1.42  91.71439
 
 For this example, we don’t see much improvement in time because the
 datasets are small (I selected only the first 2000 participants with
@@ -519,7 +493,7 @@ Age as a categorical variable with three levels:
 follows:
 
 ``` r
-gdat <- dplyr::mutate(gdat, 
+gdat_demo <- dplyr::mutate(gdat_demo, 
   Age15_24 = as.numeric(Age %in% c(15:24)),
   Age25_39 = as.numeric(Age %in% c(25:39)),
   Age40_54 = as.numeric(Age %in% c(40:54)))
