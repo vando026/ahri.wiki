@@ -8,6 +8,8 @@
         versions](#changing-to-different-release-versions)
     -   [Running the code on sample
         datasets](#running-the-code-on-sample-datasets)
+    -   [Quick start HIV incidence
+        calculations](#quick-start-hiv-incidence-calculations)
 
 # AHRI standard production datasets
 
@@ -190,4 +192,60 @@ hiv
     ## 10   1436   15588 2018-09-19         0      0    21 Souther…  2018 2018-09-19 
     ## # … with 1 more variable: HIVPositive <date>
 
-(This document was compiled with `ahri` version 1.4.2 )
+## Quick start HIV incidence calculations
+
+A detailed explanation of the HIV incidence functions is in [this wiki
+page](https://github.com/vando026/ahri/wiki/5A-HIV-functions). Below is
+an example of how to estimate the annual HIV incidence rates for men
+aged 16 to 54 years from 2008 to 2018 using the single random-point
+method with three imputed datasets.
+
+``` r
+# This is my path. Use the path where you saved the AHRI datasets
+getFiles <- setFiles('~/Seafile/AHRI_Data/2020')
+Args <- setArgs(Years = c(2008:2018),
+  Age = list(Mal = c(15, 54)), nSim = 3)
+# Uses poisson method to calculate HIV incidence
+sformula = "sero_event ~ -1 + as.factor(Year) + Age + as.factor(Year):Age + offset(log(tscale))"
+# Predict the HIV incidence rates using average age for each year of the observation period. 
+age_dat <- getAgeYear(dat=setHIV(Args))
+inc <- getIncidence(Args, sformula, AggByYear, age_dat)
+```
+
+    ## 1 2 3
+
+``` r
+inc$agg
+```
+
+    ##    Year sero_event   pyears
+    ## 1  2008   90.00000 3724.205
+    ## 2  2009   80.33333 3551.564
+    ## 3  2010   81.66667 3465.196
+    ## 4  2011   75.66667 3340.370
+    ## 5  2012   79.33333 3167.805
+    ## 6  2013   76.00000 3177.279
+    ## 7  2014   62.66667 3216.829
+    ## 8  2015   42.00000 3197.983
+    ## 9  2016   37.33333 2964.264
+    ## 10 2017   28.66667 2554.118
+    ## 11 2018   15.00000 1719.002
+
+``` r
+inc$pois
+```
+
+    ##            fit    se.fit       lci      uci
+    ## 2008 2.4058812 0.4056164 1.6108878 3.200875
+    ## 2009 2.2376962 0.4539237 1.3480222 3.127370
+    ## 2010 2.3712237 0.3463810 1.6923294 3.050118
+    ## 2011 2.2605259 0.2647344 1.7416560 2.779396
+    ## 2012 2.4739769 0.3670795 1.7545143 3.193439
+    ## 2013 2.3709077 0.4377639 1.5129062 3.228909
+    ## 2014 1.9205657 0.3072816 1.3183048 2.522827
+    ## 2015 1.2334966 0.3197536 0.6067910 1.860202
+    ## 2016 1.2124097 0.4125591 0.4038087 2.021011
+    ## 2017 1.1278549 0.2183983 0.6998021 1.555908
+    ## 2018 0.8330807 0.3969286 0.0551149 1.611047
+
+(This document was compiled with `ahri` version 1.4.4 )
